@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Product Memory · Junyun Li</title>
+<meta name="description" content="How earlier currents change the effect of the next pulse. A branching simulator of lithium-ion transport in 3D porous electrodes.">
+<link rel="icon" href="../assets/jl.svg">
+<style>
+@font-face{font-family:Inter;src:url(../assets/inter.woff2)}@font-face{font-family:Serif;src:url(../assets/serif.woff2)}
+*{box-sizing:border-box}body{margin:0;color:#163443;background:#fcfcfa;font:16px/1.65 Inter,Arial,sans-serif}a{color:inherit;text-underline-offset:4px}nav,main,footer{width:min(1060px,89%);margin:auto}nav,footer{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #d7dedc;padding:22px 0}nav a{text-decoration:none}nav strong{color:#156869}main{text-align:center}header{margin:clamp(34px,7vh,83px) auto 24px}h1{font:600 clamp(32px,5vw,62px)/1.09 Serif,Georgia,serif;letter-spacing:-.035em;margin:18px auto;max-width:980px}p{margin:.6em auto 1.2em;max-width:740px}small{color:#58707b}figure{margin:0 auto;display:flex;justify-content:center;gap:6%;align-items:center;max-width:755px}figure div{width:43%}img{display:block;max-width:100%;width:100%;height:clamp(150px,32vw,300px);object-fit:contain;margin:auto}figcaption{margin-top:10px;color:#41606d;font-size:14px}h2{font-size:clamp(22px,3.5vw,33px);letter-spacing:-.035em;margin-bottom:.55em}section{margin:46px auto;max-width:720px;text-align:left}section p{line-height:1.95;}footer{border-block:1px solid #d7dedc 0;padding-bottom:42px;color:#5c6b73;font-size:13px}b{color:#126c6a} @media(max-width:660px){nav{font-size:14px}br{display:none}figure{gap:4%}figure div{width:48%}section{margin:32px 0}}
+</style></head><body id="top">
+<nav><strong>Product Memory</strong><a href="./author/">李俊运 · Junyun Li ↗</a></nav>
+<main><header><small>Tsinghua University &nbsp; / &nbsp; Course Project</small><h1 lang="en">Product Memory for Branching Simulations in 3D Porous Electrodes</h1>
+<p>三维多孔电极中的分支仿真与乘积记忆</p></header>
+<figure><div><img src="../assets/electrode.png" alt="三元正极 CT 分割得到的三维微观结构"><figcaption>三维电极结构</figcaption></div><div><img src="../assets/concentration.png" alt="连通液相的锂离子浓度切片"><figcaption>液相锂离子浓度</figcaption></div></figure>
+<section><h2>过去的电流如何改变下一次脉冲的作用？</h2><p>给同一块电极通入相同的电量，早期电流一次由弱变强，另一次由强变弱。如果接下来调换一组脉冲的顺序，同一孔位的锂离子浓度会升高还是降低？</p>
+<p>我们把三维孔隙的空间响应存下来，随电流更新 <b>128 个状态值</b>。在想比较的时刻复制状态，就能分别试验后续操作，无需重算此前的整段电流历史。</p>
+<p><small>电极几何来自 CT。浓度由连通液相的有限体积仿真给出。</small></p></section></main><footer><span>Junyun Li · 李俊运</span><a href="#top">回到页首 ↑</a></footer></body></html>
