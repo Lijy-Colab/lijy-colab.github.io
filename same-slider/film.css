@@ -64,6 +64,14 @@
 #film-explore{font-weight:615;color:var(--blue)}
 #film-explore:hover span,.film-caption a:hover span{text-decoration:underline;text-underline-offset:4px}
 .film-caption a{color:var(--quiet)}
+.film-caption #film-text{margin-left:auto;color:var(--quiet)}
+#film-text[aria-expanded=true] svg{transform:rotate(180deg)}
+#film-text:hover{color:var(--blue)}
+#film-lines{border-block:1px solid var(--line);margin-top:16px;padding-block:12px}
+#film-lines button{display:flex;width:100%;gap:16px;padding:7px 8px;text-align:left;color:var(--copy);align-items:baseline;font-size:15px}
+#film-lines time{font-size:13px;color:var(--blue);font-variant-numeric:tabular-nums}
+#film-lines button:hover{background:#f2f1fc}
+@media(max-width:560px){#film-explore{width:100%}.film-caption #film-text{margin-left:0}}
 .film-caption .icon{width:17px;height:17px}
 #film-error{color:var(--fire);margin:10px 0 0}
 #film-deck:fullscreen{width:100%;height:100%;border-radius:0;background:#090c1c}

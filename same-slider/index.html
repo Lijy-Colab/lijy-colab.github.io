@@ -12,7 +12,7 @@
   <link rel="icon" href="delta.svg" type="image/svg+xml">
   <link rel="preload" href="../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="project.css">
-  <link rel="stylesheet" href="film.css">
+  <link rel="stylesheet" href="film.css?v=transcript">
   <link rel="stylesheet" href="lab.css">
   <link rel="stylesheet" href="remap.css">
   <link rel="stylesheet" href="study.css">
@@ -124,8 +124,10 @@
           </div>
           <div class="film-caption">
             <button type="button" id="film-explore"><svg class="icon"><use href="#adjust"/></svg><span></span></button>
+            <button type="button" id="film-text" aria-expanded="false" aria-controls="film-lines"><span data-zh="逐句讲稿">Transcript</span><svg class="icon"><use href="#down"/></svg></button>
             <a href="media/delta-replay.mp4" download="deltaReplay.mp4"><span data-zh="下载短片">Download film</span><svg class="icon"><use href="#down"/></svg></a>
           </div>
+          <div id="film-lines" hidden></div>
           <p id="film-error" role="status" hidden data-zh="当前浏览器无法播放。请下载 MP4 或切换到「试滑块」。">Playback unavailable. Download the MP4 or try the slider.</p>
         </div>
         <div id="delta-lab" hidden></div>
@@ -284,7 +286,7 @@
   </dialog>
   <script src="model.js" defer></script>
   <script src="lab.js" defer></script>
-  <script src="film.js" defer></script>
+  <script src="film.js?v=transcript" defer></script>
   <script src="remap.js" defer></script>
   <script src="study.js" defer></script>
 </body>

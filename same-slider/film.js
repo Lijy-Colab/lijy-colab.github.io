@@ -33,6 +33,52 @@
     el.title=s;
     el.setAttribute('aria-label',s);
   };
+  // Keep the full bilingual transcript available even before the subtitle tracks load.
+  const lines=[
+    [0.3,2.85,"Imagine warming up a mountain sunset,","想象一下，你把山间的落日调暖了些，"],
+    [2.85,5.48,"then saving the slider at halfway.","把滑块停在一半，保存了这个预设。"],
+    [5.58,8.38,"You reopen the project after an update.","软件升级后，你重新打开了工程。"],
+    [8.38,10.95,"Same setting, different light. Why?","同一个刻度，光线怎么变了？"],
+    [11.12,13.59,"The editor stores an instruction.","编辑器保存的是一条指令。"],
+    [13.59,16.46,"A decoder turns it into pixels.","解码器负责把它变成像素。"],
+    [16.56,19.3,"Even with the same input, a new decoder","即使输入完全相同，换了解码器，"],
+    [19.3,21.9,"can change how strongly the edit comes through.","同一条指令产生的效果也可能变强或变弱。"],
+    [22.12,24.23,"Look at these two curves.","看这两条曲线。"],
+    [24.23,27.57,"Both start together and agree at full strength.","它们从同一点出发，满强度时也一致。"],
+    [27.62,31.05,"But halfway along, one delivers just a quarter of the effect.","滑到一半时，其中一条却只给出了四分之一的效果。"],
+    [31.05,33.91,"Checking the endpoint misses this gap.","只检查终点，就会漏掉这个差距。"],
+    [34.1,36.77,"δReplay teaches the new decoder","δReplay 让新解码器学习，"],
+    [36.77,39.43,"what changed when you moved the slider.","移动滑块究竟让画面发生了哪些变化。"],
+    [39.52,42.39,"We subtract each decoder’s own starting image,","我们让每个解码器的输出减去各自的起始画面，"],
+    [42.39,44.98,"then compare the changes per unit of strength.","再比较每单位强度带来的变化。"],
+    [45,48.5,"During training, we pair full strength with a sampled point in between.","训练时，除了满强度，每步还在中间抽取一个刻度。"],
+    [48.5,50.93,"That leaves room to improve reconstruction.","这样还能给重建质量留出提升空间。"],
+    [51.08,53.53,"We tested 96 facial motion commands","我们测试了 96 条面部运动指令，"],
+    [53.53,56.12,"at two strengths held out of training.","使用两个训练时没见过的强度。"],
+    [56.12,58.65,"Compared with training on the endpoint alone,","与只在终点对齐编辑响应相比，"],
+    [58.65,61.82,"replay error fell by 20 to 25 percent.","回放误差降低了约 20% 到 25%。"],
+    [62.12,65.34,"For a transition, we also compare the change between frames.","对于连续转场，我们还要比较相邻帧之间的变化。"],
+    [65.34,68.74,"Matching those steps can still leave individual frames off target.","即使每一步都很接近，单帧画面仍可能偏离目标。"],
+    [68.82,70.45,"So we check both.","因此，两个指标都要检查。"],
+    [70.45,72.97,"The goal is to replay the edit you saved,","我们希望你保存的编辑能准确重现，"],
+    [72.97,75.76,"even when the decoder changes.","即使解码器已经换了。"],
+  ];
+  const transcript=$('#film-lines');
+  const linesUI=lines.map(([start])=>{
+    const piece=document.createElement('button');
+    piece.type='button';
+    piece.innerHTML='<time>'+format(start)+'</time><span></span>';
+    piece.onclick=()=>{
+      deck.scrollIntoView({block:'center',behavior:'instant'});
+      seek(start);play();
+    };
+    transcript.append(piece);
+    return piece.querySelector('span');
+  });
+  $('#film-text').onclick=()=>{
+    transcript.hidden=!transcript.hidden;
+    $('#film-text').setAttribute('aria-expanded',String(!transcript.hidden));
+  };
   const cues=[...movie.querySelectorAll('track')];
   let frame,hasPlayed=false,index=-1,labAt=null,selected=null,dragging=false,ios=false;
   function captionText() {
@@ -40,7 +86,9 @@
       sub.textContent=tr('Can the same slider setting give you a different sunset?', '保存时的滑块没动，为什么再打开时，落日却变了？');
       return;
     }
-    const str=selected?.track.activeCues?.[0]?.text||'';
+    const t=movie.currentTime;
+    const row=lines.find(([start,end])=>start<=t && t<end);
+    const str=selected && row ? row[selected.srclang==='zh'?3:2] : '';
     if(sub.textContent!==str)sub.textContent=str;
   }
   function setCC(){
@@ -70,6 +118,7 @@
     captionText();
   }
   function update(){
+    captionText();
     const t=dragging?+range.value:movie.currentTime;
     if(!dragging)range.value=t;
     $('.film-seek').style.setProperty('--progress',t/76*100+'%');
@@ -172,6 +221,7 @@
   });
   observer.observe($('#film'));
   function translate(){
+    linesUI.forEach((span,i)=>{span.textContent=tr(lines[i][2],lines[i][3])});
     markers.forEach((btn,i)=>btn.querySelector('b').textContent=chapters[i][zh()?2:1]);
     if(captions.value!=='off')captions.value=zh()?'zh':'en';
     label(captions,tr('Subtitles','字幕语言'));label(range,tr('Seek','播放进度'));
