@@ -4,7 +4,7 @@ const doc=document, $=id=>doc.getElementById(id), all=q=>[...doc.querySelectorAl
 const T=window.PM_T=(zh,en)=>doc.documentElement.lang==='en'?en:zh;
 const D=window.PM_DATA,S=window.PM_SIGNALS;
 const onLang=fn=>{window.addEventListener('pm-language',fn);fn()};
-const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+
 const pressed=(p,selector)=>p.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b===selector)));
 $('language').onclick=()=>{
  doc.documentElement.lang=T('en','zh-CN');
@@ -75,6 +75,128 @@ function plot(id,arr,lengths,colors,tags){
 if(D){
  plot('histories',D.H,D.dh,['#30648a','#755599'],['H₀','H₁']);plot('futures',D.F,D.df,['#087979','#aa603e'],['A','B'])
 }
+const film=$('project-film'), filmLink=$('film-start'), cinema=$('cinema');
+const scrub=$('film-time'), transport=$('play-film'), jump=$('jump-scene');
+const clipData=[
+ [0,'电极','Electrode','把一组脉冲倒过来施加，同一孔位的浓度会升高还是降低？','Reverse a pulse sequence. Will the concentration at one pore rise or fall?', '旋转电极','Rotate the electrode'],
+ [5,'脉冲','Pulses','两段历史的电量和最后 8 段负载相同。各从末态出发，分别施加正序和倒序脉冲。','The two histories match in charge and in their final eight intervals. Each branches into two pulse orders.', '对照波形','Compare the loads'],
+ [12,'浓度','Pore','圆圈标记同一孔位。正序浓度减去倒序浓度，就是换序效应 A − B。','The circles mark the same pore. Subtract the two concentrations to measure the effect of order, A − B.', '查看这一帧','Inspect this frame'],
+ [19,'变号','Reversal','首次静置采样时，截面上 2,055 个液相格点中有 89 个换序效应变号。','At the first rest sample, the sign of the effect reverses at 89 of 2,055 liquid sites in the slice.', '定位这个孔位','Inspect this pore'],
+ [26,'记忆','Memory','先将同一时刻的响应相乘，再沿时间积分。停止加载后，一些乘积记忆仍在累积。','Multiply simultaneous responses, then integrate. Some product memories keep rising after the load stops.', '查看记忆状态','Inspect the states'],
+ [35,'误差','Errors','联合训练把交互误差从 41.29% 降至 12.44%，浓度场误差从 0.066% 升至 0.096%。','Joint training cuts interaction error from 41.29% to 12.44% while field error rises from 0.066% to 0.096%.', '查看对比','Compare errors']
+];
+const clockStr=t=>'00:'+String(Math.floor(t)).padStart(2,'0');
+let segment=-1,trackRAF=0,dragging=false,carry=false;
+const tracks=all('.chapters');
+for(const track of tracks){
+  clipData.forEach((d,k)=>{
+    const button=doc.createElement('button');
+    button.type='button';button.dataset.section=k;
+    button.innerHTML='<time>'+clockStr(d[0])+'</time><span class="zh">'+d[1]+'</span><span class="en" lang="en">'+d[2]+'</span>';
+    button.onclick=()=>openClip(d[0]);
+    track.append(button);
+  })
+}
+function syncClip(force=false){
+ const t=film.currentTime, i=clipData.reduce((at,c,j)=>t>=c[0]?j:at,0);
+ if(!dragging)scrub.value=t;
+ $('film-clock').textContent=clockStr(t)+' / 00:42';
+ if(i!==segment||force){
+   segment=i;
+   const [start,z,e,zc,ec,za,ea]=clipData[i];
+   $('clip-title').textContent=T(z,e);
+   $('clip-copy').textContent=T(zc,ec);
+   jump.textContent=T(za,ea)+' ↘';
+   for(const row of tracks)for(const b of row.children){
+     if(+b.dataset.section===i)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
+   }
+ }
+ transport.firstElementChild.className=film.paused?'icon-play':'icon-pause';
+ transport.setAttribute('aria-label',film.ended?T('重播','Replay'):film.paused?T('播放','Play') : T('暂停','Pause'));
+ scrub.setAttribute('aria-valuetext',T(t.toFixed(1)+' 秒',''+t.toFixed(1)+' seconds'));
+}
+const back=doc.createElement('div');
+back.className='resume-row';
+const resume=doc.createElement('button');
+resume.type='button';resume.className='text-button';back.append(resume);
+const updateBack=()=>{resume.textContent='↖ '+T('回到短片','Back to film')+'  ·  '+clockStr(film.currentTime)};
+onLang(()=>{syncClip(true);updateBack()});
+function loop(){if(!film.paused&&cinema.open){if(!dragging)scrub.value=film.currentTime;trackRAF=requestAnimationFrame(loop)}}
+film.addEventListener('play',()=>{cancelAnimationFrame(trackRAF);syncClip();loop()});
+for(const evt of ['pause','ended','seeked','loadedmetadata','timeupdate'])film.addEventListener(evt,()=>syncClip());
+function clipPlay(){
+ film.play().catch(e=>{if(e.name!=='AbortError'&&e.name!=='NotAllowedError')$('direct-film').hidden=false});
+}
+function toggleClip(){if(film.paused)clipPlay();else film.pause()}
+function openClip(at){
+ if(!film.canPlayType('video/mp4')||!cinema.showModal){location.href=filmLink.href;return}
+ if(back.isConnected){back.remove();filmLink.focus({preventScroll:true});filmLink.scrollIntoView({block:'center',behavior:'instant'})}
+ if($('play').querySelector('.icon-pause'))$('play').click();
+ if(!cinema.open)cinema.showModal();
+ if(!film.getAttribute('src'))film.src=filmLink.href;
+ if(typeof at==='number')film.currentTime=at;
+ syncClip(true);clipPlay()
+}
+filmLink.onclick=ev=>{
+ if(ev.ctrlKey||ev.metaKey||ev.altKey||ev.shiftKey)return;
+ ev.preventDefault();openClip()
+};
+resume.onclick=()=>openClip();
+$('exit-film').onclick=()=>cinema.close();
+cinema.addEventListener('close',()=>{film.pause();cancelAnimationFrame(trackRAF);dragging=false});
+cinema.addEventListener('click',ev=>{if(ev.target===cinema){const r=cinema.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)cinema.close()}});
+cinema.onkeydown=e=>{
+ if(e.target===scrub)return;
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();film.currentTime=Math.max(0,Math.min(42,film.currentTime+(e.key==='ArrowLeft'?-3:3)))}
+ if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();toggleClip()}
+};
+film.addEventListener('error',()=>{$('direct-film').hidden=false});
+transport.onclick=toggleClip;
+film.onclick=()=>{if(!film.controls)toggleClip()};
+scrub.onpointerdown=()=>{dragging=true;carry=!film.paused;film.pause()};
+scrub.oninput=()=>{film.currentTime=+scrub.value;syncClip()};
+function release(){if(dragging){dragging=false;if(carry&&cinema.open&&film.currentTime<42)clipPlay();syncClip()}}
+scrub.onchange=scrub.onpointerup=scrub.onpointercancel=release;
+window.addEventListener('pointerup',release);
+const exp=$('expand-film');
+if(!film.requestFullscreen&&!film.webkitEnterFullscreen)exp.hidden=true;
+exp.onclick=async()=>{
+ try{
+   if(doc.fullscreenElement)await doc.exitFullscreen();
+   else if(film.requestFullscreen){film.controls=true;await film.requestFullscreen()}
+   else film.webkitEnterFullscreen();
+ }catch{film.controls=false;$('direct-film').hidden=false}
+};
+doc.addEventListener('fullscreenchange',()=>{film.controls=doc.fullscreenElement===film});
+function playHead(start,rate,offset,max){
+  return Math.min(max,offset+Math.floor((Math.floor(film.currentTime*24+1e-6)/24-start)*rate));
+}
+jump.onclick=()=>{
+ film.pause();syncClip(true);
+ const idx=segment;
+ const target=$(['holder','histories','lab','lab','memory-live','training-comparison'][idx]);
+ if(idx===0){
+   $('reset-angle').click();
+   $('volume-tabs').querySelector('[data-cut="'+(film.currentTime>=2.325?'1':'0')+'"]').click();
+ }else if(idx===2||idx===3){
+   $('example').click();
+   if(idx===2){
+    doc.querySelector('[data-view="h0"]').click();
+    $('time').value=playHead(12,2.65,1,16);
+    $('time').dispatchEvent(new Event('input'));
+   }
+ }else if(idx===4){
+   doc.querySelector('[data-h="0"]').click();doc.querySelector('[data-f="0"]').click();
+   $('bank-time').value=playHead(26,3.4,0,17);$('bank-time').dispatchEvent(new Event('input'));
+ }
+ const container=idx===0?doc.querySelector('.structure-grid'):target;
+ cinema.close();
+ updateBack();
+ if(idx===4)target.prepend(back);else if(idx===1)target.previousElementSibling.before(back);else container.before(back);
+ requestAnimationFrame(()=>{resume.focus({preventScroll:true});back.scrollIntoView({block:'start'})})
+};
+$('visit-sample').onclick=()=>$('example')?.click();
+$('show-cut').onclick=()=>{if(!cut)$('volume-tabs').querySelector('[data-cut="1"]').click()};
 const viewer=$('big-figure'),diagram=$('network-image'),large=$('large-image'),pan=large.parentElement;
 function sizing(big){
  pan.classList.toggle('zoom-in',big);
@@ -103,18 +225,37 @@ if(S&&D){
  });
  let h=0,f=0;
  function showMemory(){
-  const step=+$('bank-time').value;
+  const slider=$('bank-time'),step=+slider.value;
+  const phase=!step?T('分叉点','Split'):step>16?T('静置 ','Rest ')+(step-16)+' / 4':T('脉冲序列','Pulse sequence');
+  const pair=['H₀','H₁'][h]+' · '+(f?'B':'A');
+  const when=step?(step-1)+' → '+step+'　'+phase:phase;
   $('bank-event').textContent=step+' / 20';
   $('step-load').textContent=step?'q = '+D.F[f][step-1].toFixed(3):T('共享起点','Shared state');
+  $('bank-phase').textContent=when;
+  slider.setAttribute('aria-valuetext',pair+' · '+when);
+  const rising=[0,0];
   for(let k=0;k<2;k++){
    const {a,size,max,cells}=fields[k],idx=((h*2+f)*21+step)*size;
    for(let j=0;j<size;j++){
-    const n=k?(j%12)*8+(j/12|0):j,v=a[idx+n]/65535;
-    cells[j].style.opacity=(.065+.935*Math.sqrt(v)).toFixed(4);
-    cells[j].title=(k?'y['+((n/8|0)+1)+', '+(n%8+1)+']':'x['+(n+1)+']')+' = '+(max*v).toFixed(5);
+    const n=k?(j%12)*8+(j/12|0):j;
+    // Compare adjacent codes on a fixed group scale. Rounded tooltip values
+    // and the visual square-root transform never enter this test.
+    const code=a[idx+n],diff=step?code-a[idx+n-size]:0;
+    const cell=cells[j];
+    if(diff>0)rising[k]++;
+    cell.classList.toggle('is-rising',diff>0);
+    cell.style.setProperty('--strength',(.065+.935*Math.sqrt(code/65535)).toFixed(4));
+    const label=k?'y['+((n/8|0)+1)+', '+(n%8+1)+']':'x['+(n+1)+']';
+    const change=step?'  ('+(diff>0?'+':'')+(max*diff/65535).toPrecision(3)+')':'';
+    cell.title=label+' ≈ '+(max*code/65535).toPrecision(6)+change;
    }
   }
+  const out=$('bank-count');
+  const zh='滤波响应 <b>'+rising[0]+'/32</b> 上升，乘积积分 <b>'+rising[1]+'/96</b> 上升';
+  const en='<b>'+rising[0]+'/32</b> filters and <b>'+rising[1]+'/96</b> product integrals rose';
+  out.innerHTML='<span class="bank-sr">'+pair+' · '+when+' · </span>'+(step?T(zh,en):T('同一历史的 A、B 分支共享这 128 个状态值。','A and B share all 128 values for this history.'));
  }
+ $('bank-rest').onclick=()=>{$('bank-time').value=17;showMemory()};
  for(let b of all('#which-history button,#which-future button'))b.onclick=()=>{
   if('h' in b.dataset)h=+b.dataset.h;else f=+b.dataset.f;
   pressed(b.parentElement,b);showMemory()

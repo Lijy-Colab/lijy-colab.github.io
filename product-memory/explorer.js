@@ -210,7 +210,10 @@
   
   const night='#132935',day='#fffdf7';
   const isEffect=()=>view==='diff'||view==='sign';
-  function fieldIndex(i) { return isEffect()?4+i : 2*i+(view==='a'?0:1); }
+  const bySchedule=()=>view==='h0'||view==='h1';
+  const labels=[...lab.querySelectorAll('.paired figcaption')];
+  const oldTitles=labels.map(x=>x.innerHTML);
+  function fieldIndex(i) { return isEffect()?4+i : bySchedule()?(view==='h0'?0:2)+i:2*i+(view==='a'?0:1); }
   function syncCanvas() {
     const zoom=view==='sign';
     const w=zoom?roi.w*roi.cell:SIDE,h=zoom?roi.h*roi.cell:SIDE;
@@ -232,6 +235,10 @@
       roiNote.textContent=prefix+T('全切面。黑线表示 A 与 B 浓度相等，色标按帧调整。',
         'Full slice. Black lines mark A = B. The color range changes with time.');
     } else {
+      if(bySchedule()){
+        roiNote.textContent=T('同一段历史下，左图为正序 A，右图为倒序 B。浓度使用同一固定色标。','Same history. Left: original order A. Right: reversed order B. Both use a fixed scale.');
+        return;
+      }
       roiNote.textContent=T('全切面。两段历史的浓度共用固定色标。','Full slice. Both histories use the same fixed concentration scale.');
     }
   }
@@ -406,10 +413,14 @@
       text('a'+h,r[2*h][picked].toFixed(4));
       text('b'+h,r[2*h+1][picked].toFixed(4));
       text('d'+h,signed(r[4+h][picked]));
-      const field=isEffect()?'A − B':view.toUpperCase(),v=r[fieldIndex(h)][picked];
+      const hx=bySchedule()?(view==='h0'?'H₀':'H₁'):(h===0?'H₀':'H₁');
+      if(bySchedule()){
+        labels[h].innerHTML='<b class="by-schedule '+(h?'last':'')+'">'+hx+' · '+(h?'B':'A')+'</b> '+(h?T('倒序','Reversed'):T('正序','Original'));
+      }else if(labels[h].querySelector('.by-schedule'))labels[h].innerHTML=oldTitles[h];
+      const field=isEffect()?'A − B':bySchedule()?(h?'B':'A'):view.toUpperCase(),v=r[fieldIndex(h)][picked];
       const value=(isEffect()?signed(v):v.toFixed(4));
       text('eff'+h,field+' = '+value);
-      canvases[h].setAttribute('aria-label',(h===0?'H₀':'H₁')+', x '+x+', z '+z+', '+field+' = '+value+' mmol/L. '+T('按方向键移动孔位。','Move the probe with the arrow keys.'));
+      canvases[h].setAttribute('aria-label',hx+', x '+x+', z '+z+', '+field+' = '+value+' mmol/L. '+T('按方向键移动孔位。','Move the probe with the arrow keys.'));
     }
     text('delta',signed(delta));
     text('what',explain(e0,e1));
