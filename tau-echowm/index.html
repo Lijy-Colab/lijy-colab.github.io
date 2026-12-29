@@ -16,14 +16,14 @@
 <link rel="icon" href="./branch.svg" type="image/svg+xml">
 <link rel="preload" href="../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./film.webp" as="image">
-<link rel="stylesheet" href="./style.css?v=sync4">
+<link rel="stylesheet" href="./style.css?v=four5">
 <script>if(new URLSearchParams(location.search).get('lang')==='en')document.documentElement.lang='en'</script>
 <script defer src="./simulation.js"></script>
 <script defer src="./signals.js"></script>
-<script defer src="./site.js?v=sync4"></script>
-<script defer src="./explorer.js?v=plain3"></script>
+<script defer src="./site.js?v=four5"></script>
+<script defer src="./explorer.js?v=four5"></script>
 <script defer src="./results.js"></script>
-<script defer src="./volume.js"></script>
+<script defer src="./volume.js?v=four5"></script>
 </head>
 <body>
 <a class="skip" href="#structure"><span class="zh">跳至实验</span><span class="en" lang="en">Skip to the experiment</span></a>
@@ -79,22 +79,30 @@
 <header class="intro"><div><p class="kicker">01　/　<span class="zh">三维电极</span><span class="en" lang="en">3D electrode</span></p><h2><span class="zh">从一块正极，看到一个孔</span><span class="en" lang="en">From an electrode to one pore</span></h2></div>
 <p><span class="zh">X 射线断层扫描（CT）给出正极的三维结构。我们在与储液面连通的孔隙中计算液相锂离子浓度。剖开电极，就能在同一张截面上追踪不同脉冲留下的痕迹。</span><span class="en" lang="en">X-ray tomography (CT) gives the cathode geometry. We simulate lithium-ion concentration in the liquid pores connected to a reservoir. Cut through the electrode to follow different pulses on the same section.</span></p></header>
 <div class="structure-grid">
-<figure class="viewer">
+<figure class="viewer" id="electrode-viewer" data-mode="quad">
 <div class="view-top"><div class="overline">NMC　/　64 × 64 × 64</div>
-<div class="tabs" id="volume-tabs"><button type="button" data-cut="0" aria-pressed="true"><span class="zh">完整结构</span><span class="en" lang="en">Volume</span></button><button type="button" data-cut="1" aria-pressed="false"><span class="zh">剖面</span><span class="en" lang="en">Section</span></button></div></div>
+<div class="tabs" id="volume-tabs"><button type="button" data-cut="0" aria-pressed="false"><span class="zh">完整结构</span><span class="en" lang="en">Volume</span></button><button type="button" data-cut="1" aria-pressed="true"><span class="zh">四组剖面</span><span class="en" lang="en">Four sections</span></button></div></div>
 <div class="volume-holder" id="holder"><img id="volume-fallback" alt="NMC · 64³" src="./surface.png" width="500" height="500"><canvas id="volume" width="650" height="530" aria-label="三维电极　3D electrode"></canvas>
-<div id="cut-scale" hidden><span>815</span><i></i><span>1,000 mmol/L</span></div></div>
-<figcaption><span id="rot-hint"><span class="zh">切换剖面查看液相浓度</span><span class="en" lang="en">Show the section to see the liquid phase</span></span><button type="button" class="text-button" id="reset-angle">↺　<span class="zh">复位</span><span class="en" lang="en">Reset</span></button></figcaption>
+<div id="cut-grid"><div class="cut-cell" data-slice="0"><canvas class="flat-slice" width="384" height="384" aria-hidden="true"></canvas>
+<button class="cut-read" data-branch="0" type="button"><span><b class="blue">H₀</b> → <b style="color:var(--teal)">A</b></span><output></output><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 10v4h4M10 2h4v4M2 14l4-4m4-4 4-4"/></svg></button></div><div class="cut-cell" data-slice="1"><canvas class="flat-slice" width="384" height="384" aria-hidden="true"></canvas>
+<button class="cut-read" data-branch="1" type="button"><span><b class="blue">H₀</b> → <b style="color:var(--rust)">B</b></span><output></output><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 10v4h4M10 2h4v4M2 14l4-4m4-4 4-4"/></svg></button></div><div class="cut-cell" data-slice="2"><canvas class="flat-slice" width="384" height="384" aria-hidden="true"></canvas>
+<button class="cut-read" data-branch="2" type="button"><span><b class="violet">H₁</b> → <b style="color:var(--teal)">A</b></span><output></output><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 10v4h4M10 2h4v4M2 14l4-4m4-4 4-4"/></svg></button></div><div class="cut-cell" data-slice="3"><canvas class="flat-slice" width="384" height="384" aria-hidden="true"></canvas>
+<button class="cut-read" data-branch="3" type="button"><span><b class="violet">H₁</b> → <b style="color:var(--rust)">B</b></span><output></output><svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 10v4h4M10 2h4v4M2 14l4-4m4-4 4-4"/></svg></button></div></div></div>
+<div id="cut-data">
+<div id="cut-scale"><span>815</span><i></i><span>1,000 mmol/L</span></div>
+<div class="cut-strip"><span><span class="zh">圈中孔位</span><span class="en" lang="en">Marked pore</span> · (38, 32, 56)</span><div class="cut-when"><button type="button" data-sample="15" aria-pressed="true"><span class="zh">第 16 段末</span><span class="en" lang="en">End of pulse 16</span></button><button type="button" data-sample="16" aria-pressed="false"><span class="zh">首次静置</span><span class="en" lang="en">First rest</span></button></div></div>
+</div>
+<figcaption><span id="rot-hint"></span><button type="button" id="reset-angle" class="text-button">↺　<span class="zh">复位</span><span class="en" lang="en">Reset</span></button></figcaption>
 </figure>
 <div class="design">
 <h3><span class="zh">同一块电极，做四次模拟</span><span class="en" lang="en">Four simulations on one electrode</span></h3>
 <p><span class="zh">先给同一块电极通两种电流。第一种的早期脉冲由弱到强（H₀），第二种由强到弱（H₁）。两次通过的总电量相同，最后 8 段电流也完全相同。</span><span class="en" lang="en">Start with two current histories. Early pulses grow stronger in H₀ and weaker in H₁. Total charge and the final eight intervals match.</span></p>
 <div class="trace-heading"><strong><span class="zh">之前的电流</span><span class="en" lang="en">Earlier current</span></strong><span><span class="zh">264 段</span><span class="en" lang="en">264 intervals</span></span></div>
 <div id="histories" class="trace-pair"></div>
-<p><span class="zh">分别保存这两次模拟结束时的状态。从每个状态出发，把接下来的 16 段脉冲按正序（A）和倒序（B）各放一遍，再静置。两种顺序用的是同一组脉冲。</span><span class="en" lang="en">Save both states. From each one, apply the next 16 pulses in their original order (A) and in reverse (B), then let the electrode rest. Only the order changes.</span></p>
+<p><span class="zh">分别保存这两次模拟结束时的状态。从每个状态出发，把接下来的 16 段脉冲按正序（A）和倒序（B）各放一遍，再静置。每行的早期电流相同，每列的后续顺序相同。</span><span class="en" lang="en">Save both states. From each one, apply the next 16 pulses in their original order (A) and in reverse (B), then let the electrode rest. Each row shares one history. Each column uses the same pulse order.</span></p>
 <div class="trace-heading"><strong><span class="zh">接下来的脉冲</span><span class="en" lang="en">Next pulses</span></strong><span><span class="zh">16 段脉冲，静置时读数 4 次</span><span class="en" lang="en">16 pulses, 4 readings at rest</span></span></div>
 <div id="futures" class="trace-pair"></div>
-<p class="fine"><span class="zh">横轴是时间，纵轴是电极表面消耗锂离子的速率 q，两者均已归一化。三维剖面显示 H₀ 接正序 A 的第 16 段末。下方从静置后的第一次读数开始。</span><span class="en" lang="en">The plots show time and the rate of lithium-ion uptake at the interface, both normalized. The section shows H₀ followed by A at the end of pulse 16. The next view starts at the first reading at rest.</span></p><a class="text-button" id="show-cut" href="#holder"><span class="zh">查看第 16 段末的剖面</span><span class="en" lang="en">View the section at interval 16</span> ↖</a></div></div>
+<p class="fine"><span class="zh">横轴为时间，纵轴为界面消耗锂离子的速率 q，两者均已归一化。四幅图共用同一色标，数字是圈中孔位的浓度（mmol/L）。</span><span class="en" lang="en">Both time and interfacial uptake rate q are normalized. All four sections share one color scale. The numbers give the concentration at the marked pore in mmol/L.</span></p><a class="text-button" id="show-cut" href="#electrode-viewer"><span class="zh">对照第 16 段末的四组浓度</span><span class="en" lang="en">Compare all four at the end of pulse 16</span> ↖</a></div></div>
 </section>
 <section class="block wrap" id="experiment">
 <header class="intro"><div><p class="kicker">02　/　<span class="zh">脉冲实验</span><span class="en" lang="en">Pulse experiment</span></p><h2><span class="zh">正序和倒序，哪次浓度更高？</span><span class="en" lang="en">Which order gives a higher concentration?</span></h2></div><p><span class="zh">短片圈出的是同一个孔位。看静置后的第一次读数。如果早期脉冲由弱到强，正序的浓度就比倒序高 <strong>0.04685</strong> mmol/L。早期脉冲由强到弱，正序反而低 <strong>0.04774</strong> mmol/L。图中橙色表示正序更高，蓝色表示倒序更高。</span><span class="en" lang="en">At the marked pore, the first reading at rest is <strong>0.04685 mmol/L higher</strong> for A after the rising pulses. After the falling pulses, it is <strong>0.04774 mmol/L lower</strong>. Orange marks pores where A is higher. Blue marks those where B is higher.</span></p></header>

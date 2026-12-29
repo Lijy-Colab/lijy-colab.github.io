@@ -136,13 +136,15 @@
   }
   const isNeg=x=>x<0?'−':'';
   const num=x=>isNeg(x)+Math.abs(x).toString();
-  function makeScale(view,t) {
+  function makeScale(view,t,updateLegend=true) {
     const [stops,colors]=palette(view,t);
     const lo=stops[0],hi=stops[stops.length-1],den=hi-lo;
     const parts=colors.map((c,i)=>c+' '+(100*(stops[i]-lo)/den).toFixed(3)+'%');
+    if(updateLegend){
     const scale=$('scale');
     scale.style.background='linear-gradient(90deg,'+parts.join(',')+')';
     text('lo',num(lo)); text('hi',num(hi));
+    }
     const rgb=colors.map(c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)));
     const table=new Uint8ClampedArray(4097*3);
     let j=0;
@@ -154,11 +156,11 @@
     }
     return {lo,factor:4096/den,table};
   }
-  function colorImage(image,values,palette) {
+  function colorImage(image,values,palette,light=false) {
     const {solid,alpha,weights,basis}=geo, {lo,factor,table}=palette;
     const bytes=image.data;
     for(let i=0;i<alpha.length;i++){
-      const k=i*4, a=alpha[i], g=solid[i];
+      const k=i*4, a=alpha[i], g=light?Math.min(245,solid[i]*.7+151):solid[i];
       bytes[k+3]=255;
       if(a===0){bytes[k]=g-4;bytes[k+1]=g;bytes[k+2]=g+5;continue;}
       const j=basis[i];
@@ -169,6 +171,29 @@
       bytes[k+2]=a*table[p+2]+(1-a)*(g+5);
     }
   }
+  // Use the same FV samples and liquid-only interpolation as in the pore explorer.
+  // Each candidate has its own texture. The ring marks the sampled voxel, not a spatial average.
+  const slices = new Map();
+  window.PM_SECTIONS=Object.freeze({get(index){
+    if(![15,16].includes(index)) throw Error('Missing section time');
+    if(!slices.has(index)){
+      const palette=makeScale('a',index,false);
+      const grid=sample(index).r;
+      const all=grid.slice(0,4).map(values=>{
+        const face=document.createElement('canvas');
+        face.width=face.height=SIDE;
+        const ctx=face.getContext('2d'),img=ctx.createImageData(SIDE,SIDE);
+        colorImage(img,values,palette,true);
+        ctx.putImageData(img,0,0);
+        ctx.beginPath();ctx.arc(38.5*SCALE,56.5*SCALE,1.68*SCALE,0,Math.PI*2);
+        ctx.strokeStyle='#0a2739';ctx.lineWidth=.95*SCALE;ctx.stroke();
+        ctx.strokeStyle='white';ctx.lineWidth=.48*SCALE;ctx.stroke();
+        return face;
+      });
+      slices.set(index,all);
+    }
+    return slices.get(index);
+  }});
   // March the zero contour only in grid squares with all four fluid nodes.
   function zeroContour(v) {
     const path=new Path2D();
@@ -551,6 +576,7 @@
   window.addEventListener('pm-language',update);
   if(window.ResizeObserver)new ResizeObserver(()=>paint()).observe(canvases[0]);
   update();
+  window.dispatchEvent(new Event('sections-ready'));
 })();
 
 

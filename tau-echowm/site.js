@@ -39,22 +39,89 @@ function scroll(){
 }
 window.addEventListener('scroll',scroll,{passive:true});window.addEventListener('resize',scroll);onLang(scroll);
 const vol=$('volume');
-let cut=false;
+const viewerBox=$('electrode-viewer'), grid=$('cut-grid');
+const cases=all('#cut-grid .cut-read'), cutTabs=all('#volume-tabs button');
+let cut=!new URLSearchParams(location.search).has('render'), enlarged=-1, snapshot=15;
+function highlightCase(k){
+ for(const id of ['histories','futures']){
+   const n=k<0?-1:id==='histories'?Math.floor(k/2):k%2;
+   [...$(id).children].forEach((e,i)=>e.classList.toggle('active-trace',i===n));
+ }
+}
 function updateVol(){
  const ready=vol.dataset.ready==='true';
- $('rot-hint').textContent=ready?T('左右拖动旋转电极','Drag sideways to rotate'):T('切换剖面查看液相浓度','Show section to see the liquid');
+ const single=cut && enlarged>=0;
+ const a=window.PM_SECTIONS;
+ viewerBox.dataset.mode=!cut?'volume':single?'detail':'quad';
+ viewerBox.dataset.webgl=String(ready);
+ grid.hidden=!cut;
+ $('cut-data').hidden=!cut;
+ $('volume-fallback').style.visibility=ready||cut?'hidden':'visible';
  $('reset-angle').hidden=!ready;
- $('volume-fallback').style.visibility=ready?'hidden':'visible';
  vol.tabIndex=ready?0:-1;
- $('cut-scale').hidden=!cut;
+ $('rot-hint').textContent=cut
+   ? (single?T('点图返回四组对照','Tap to compare all four'):T('点图放大','Tap to enlarge'))
+     +(ready?T(' · 拖动旋转',' · Drag to rotate'):'')
+   : ready?T('左右拖动旋转电极','Drag sideways to rotate'):T('切换到四组剖面查看浓度','Choose Four sections to see concentrations');
+ pressed($('volume-tabs'),cutTabs[cut?1:0]);
+ pressed(viewerBox.querySelector('.cut-when'),viewerBox.querySelector('[data-sample="'+snapshot+'"]'));
+ const val=D.get(snapshot,38,56);
+ for(const [k,button] of cases.entries()){
+    const tag=(k<2?'H₀':'H₁')+' → '+(k%2?'B':'A');
+    button.parentElement.hidden=single&&k!==enlarged;
+    const num=val[k].toFixed(5);
+    button.querySelector('output').textContent=num;
+    button.title=(single?T('返回四组剖面','Back to all four'):T('放大剖面','Enlarge section'))+' · '+tag;
+    button.setAttribute('aria-label',button.title+' · '+num+' mmol/L');
+    button.setAttribute('aria-pressed',String(single&&k===enlarged));
+    if(cut&&!ready&&a&&(!single||k===enlarged)){
+      const flat=button.previousElementSibling;
+      if(flat.dataset.t!==String(snapshot)){
+        flat.getContext('2d').drawImage(a.get(snapshot)[k],0,0,flat.width,flat.height);
+        flat.dataset.t=String(snapshot);
+      }
+    }
+ }
+ vol.setAttribute('aria-label',cut?T('旋转电极剖面','Rotate electrode sections'):T('旋转电极','Rotate electrode'));
+ highlightCase(cut?enlarged:-1);
+ window.PM_VOLUME?.cut(cut,enlarged,snapshot);
+}
+function showSections(mode=true,k=-1,i=snapshot){
+ cut=mode; enlarged=k; snapshot=i;updateVol();
 }
 new MutationObserver(updateVol).observe(vol,{attributes:true,attributeFilter:['data-ready']});
 onLang(updateVol);
-for(const b of all('#volume-tabs button'))b.onclick=()=>{
- cut=b.dataset.cut==='1';pressed($('volume-tabs'),b);
- $('volume-fallback').src=cut?'./section.png':'./surface.png';
- window.PM_VOLUME?.cut(cut);updateVol();
-};
+window.addEventListener('sections-ready',updateVol);
+for(const b of cutTabs)b.onclick=()=>showSections(b.dataset.cut==='1');
+for(const b of cases){
+ const k=+b.dataset.branch;
+ b.onclick=()=>showSections(true,enlarged===k?-1:k);
+ for(const e of ['pointerenter','focus'])b.addEventListener(e,()=>highlightCase(k));
+ for(const e of ['pointerleave','blur'])b.addEventListener(e,()=>highlightCase(enlarged));
+}
+for(const b of all('[data-sample]'))b.onclick=()=>showSections(true,enlarged,+b.dataset.sample);
+let startTap=null;
+vol.addEventListener('pointerdown',e=>{
+  startTap=cut&&e.isPrimary&&e.button===0?{x:e.clientX,y:e.clientY,id:e.pointerId}:null;
+});
+vol.addEventListener('pointermove',e=>{
+  if(startTap&&Math.hypot(e.clientX-startTap.x,e.clientY-startTap.y)>5)startTap=null;
+});
+vol.addEventListener('pointercancel',()=>{startTap=null});
+vol.addEventListener('pointerup',e=>{
+ if(startTap&&e.pointerId===startTap.id&&cut&&Math.hypot(e.clientX-startTap.x,e.clientY-startTap.y)<=5){
+    const which=cases.findIndex(button=>{
+      if(button.parentElement.hidden)return false;
+      const r=button.previousElementSibling.getBoundingClientRect();
+      return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
+    });
+    if(which>=0)cases[which].click();
+ }
+ startTap=null;
+});
+grid.addEventListener('keydown',event=>{
+ if(event.key==='Escape'&&enlarged>=0)showSections();
+});
 vol.addEventListener('keydown',e=>{
  if(['ArrowLeft','ArrowRight','Home'].includes(e.key)){
   e.preventDefault();let api=window.PM_VOLUME;
@@ -194,7 +261,7 @@ jump.onclick=()=>{
  const target=$(['holder','histories','lab','lab','memory-live','training-comparison'][idx]);
  if(idx===0){
    $('reset-angle').click();
-   $('volume-tabs').querySelector('[data-cut="'+(film.currentTime>=2.325?'1':'0')+'"]').click();
+   if(film.currentTime>=2.325)showSections(true,-1,15);else showSections(false);
  }else if(idx===2||idx===3){
    $('example').click();
    if(idx===2){
@@ -213,7 +280,7 @@ jump.onclick=()=>{
  requestAnimationFrame(()=>{resume.focus({preventScroll:true});back.scrollIntoView({block:'start'})})
 };
 $('visit-sample').onclick=()=>$('example')?.click();
-$('show-cut').onclick=()=>{if(!cut)$('volume-tabs').querySelector('[data-cut="1"]').click()};
+$('show-cut').onclick=()=>{window.PM_VOLUME?.reset();showSections(true,-1,15)};
 const viewer=$('big-figure'),diagram=$('network-image'),large=$('large-image'),pan=large.parentElement;
 function sizing(big){
  pan.classList.toggle('zoom-in',big);
