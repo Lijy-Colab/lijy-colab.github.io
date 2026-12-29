@@ -1,0 +1,82 @@
+WEBVTT
+
+00:00:00.300 --> 00:00:02.850
+Imagine warming up a mountain sunset,
+
+00:00:02.850 --> 00:00:05.480
+then saving the slider at halfway.
+
+00:00:05.580 --> 00:00:08.380
+You reopen the project after an update.
+
+00:00:08.380 --> 00:00:10.950
+Same setting, different light. Why?
+
+00:00:11.120 --> 00:00:13.590
+The editor stores an instruction.
+
+00:00:13.590 --> 00:00:16.460
+A decoder turns it into pixels.
+
+00:00:16.560 --> 00:00:19.300
+Even with the same input, a new decoder
+
+00:00:19.300 --> 00:00:21.900
+can change how strongly the edit comes through.
+
+00:00:22.120 --> 00:00:24.230
+Look at these two curves.
+
+00:00:24.230 --> 00:00:27.570
+Both start together and agree at full strength.
+
+00:00:27.620 --> 00:00:31.050
+But halfway along, one delivers just a quarter of the effect.
+
+00:00:31.050 --> 00:00:33.910
+Checking the endpoint misses this gap.
+
+00:00:34.100 --> 00:00:36.770
+δReplay teaches the new decoder
+
+00:00:36.770 --> 00:00:39.430
+what changed when you moved the slider.
+
+00:00:39.520 --> 00:00:42.390
+We subtract each decoder’s own starting image,
+
+00:00:42.390 --> 00:00:44.980
+then compare the changes per unit of strength.
+
+00:00:45.000 --> 00:00:48.500
+During training, we pair full strength with a sampled point in between.
+
+00:00:48.500 --> 00:00:50.930
+That leaves room to improve reconstruction.
+
+00:00:51.080 --> 00:00:53.530
+We tested 96 facial motion commands
+
+00:00:53.530 --> 00:00:56.120
+at two strengths held out of training.
+
+00:00:56.120 --> 00:00:58.650
+Compared with training on the endpoint alone,
+
+00:00:58.650 --> 00:01:01.820
+replay error fell by 20 to 25 percent.
+
+00:01:02.120 --> 00:01:05.340
+For a transition, we also compare the change between frames.
+
+00:01:05.340 --> 00:01:08.740
+Matching those steps can still leave individual frames off target.
+
+00:01:08.820 --> 00:01:10.450
+So we check both.
+
+00:01:10.450 --> 00:01:12.970
+The goal is to replay the edit you saved,
+
+00:01:12.970 --> 00:01:15.760
+even when the decoder changes.

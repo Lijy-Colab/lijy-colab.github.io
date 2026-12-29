@@ -12,6 +12,10 @@
   <link rel="icon" href="delta.svg" type="image/svg+xml">
   <link rel="preload" href="../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="project.css">
+  <link rel="stylesheet" href="film.css">
+  <link rel="stylesheet" href="lab.css">
+  <link rel="stylesheet" href="remap.css">
+  <link rel="stylesheet" href="study.css">
   <script>try {if ((new URLSearchParams(location.search).get('lang') || localStorage.getItem('jl-lang')) === 'zh') document.documentElement.lang='zh-Hans'} catch {}</script>
   <script src="project.js" defer></script>
 </head>
@@ -21,6 +25,11 @@
     <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
     <symbol id="expand" viewBox="0 0 24 24"><path d="M5 10V5h5M14 5h5v5M19 14v5h-5m-4 0H5v-5"/></symbol>
     <symbol id="arrows" viewBox="0 0 24 24"><path d="m9 7-5 5 5 5m6-10 5 5-5 5"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4.5Q5 2 7.2 3.2L20 10.7Q22 12 20 13.3L7.2 20.8Q5 22 5 19.5Z"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M5 4H10V20H5ZM14 4H19V20H14Z"/></symbol>
+    <symbol id="speaker" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></symbol>
+    <symbol id="quiet" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 10l5 5m0-5-5 5"/></symbol>
+    <symbol id="adjust" viewBox="0 0 24 24"><path d="M3 7h4m5 0h9M3 17h9m5 0h4"/><circle cx="9.5" cy="7" r="2.5"/><circle cx="14.5" cy="17" r="2.5"/></symbol>
   </svg>
   <a class="skip" href="#model" data-zh="跳至研究内容">Skip to research</a>
   <header>
@@ -31,8 +40,9 @@
       </a>
       <nav aria-label="Sections">
         <a href="#overview" aria-current="location" data-zh="概览">Overview</a>
-        <a href="#model" data-zh="模型">Model</a>
+        <a href="#film" data-zh="短片">Film</a>
         <a href="#edits" data-zh="示例">Edits</a>
+        <a href="#model" data-zh="模型">Model</a>
         <a href="#method" data-zh="方法">Method</a>
         <a href="#results" data-zh="实验结果">Results</a>
       </nav>
@@ -44,9 +54,14 @@
   <main>
     <section id="overview">
       <div class="intro">
-        <h1><span><i>δ</i>Replay</span></h1>
+        <h1><span><i class="delta-letter"><b style="font-size:0">δ</b><svg viewBox="0 0 82 104" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M44 40C31 32 23 26 24 17C25 7 37 1 54 1C69 1 81 5 81 13C81 18 77 22 72 22C64 22 57 8 45 8C41 8 38 10 38 13C38 18 47 22 59 31C71 40 77 49 75 63C72 85 54 103 30 103C11 103 -1 91 2 73C5 55 22 42 44 40ZM51 46C38 46 26 57 22 76C19 88 22 96 31 96C43 96 54 79 56 64C58 56 56 50 51 46Z"/></svg></i>Replay</span></h1>
         <p class="subtitle"><span data-zh="同一刻度，不同画面">Same Slider, Different Edit:</span><span class="sep" aria-hidden="true" data-zh=" · "> </span><span data-zh="解码器升级后的编辑兼容性">Backward-Compatible Decoder Upgrades</span></p>
         <p class="byline"><a href="../#slider" data-home data-zh="李俊运">Junyun Li</a> <span data-zh="（第一作者）">(first author)</span> <i></i> <span data-zh="清华大学">Tsinghua University</span></p>
+        <p class="opening" data-zh="升级解码器能让原图重建得更准，却可能改变你精心调好的预设。δReplay 让新解码器学习旧滑块在不同刻度上给画面带来的变化，让单次编辑和连续转场都能沿用原来的设置。">A decoder upgrade can improve reconstruction and still change a saved edit. δReplay teaches the new decoder how the old one responded across the slider, so the same settings can drive both stills and transitions.</p>
+        <div class="film-cta">
+          <a href="#film" id="watch"><svg class="icon" aria-hidden="true"><use href="#play"/></svg><span data-zh="看项目短片">Watch the film</span><small>1:16</small></a>
+          <a href="#lab" id="try"><svg class="icon" aria-hidden="true"><use href="#adjust"/></svg><span data-zh="动手试试">Try the slider</span></a>
+        </div>
       </div>
       <figure class="panorama">
         <div class="art" style="--split:50%">
@@ -64,26 +79,58 @@
       </figure>
     </section>
 
-    <section class="chapter" id="model">
-      <div class="wide">
-        <p class="eyebrow" data-zh="δReplay · 模型结构">δReplay · Model architecture</p>
-        <h2 data-zh="如何让新解码器记住旧滑块？">How can a new decoder remember an old slider?</h2>
-        <div class="model-tools">
-          <div class="switch" id="stages" role="group" aria-label="Diagram view">
-            <button aria-pressed="true" data-zh="全图">All</button>
-            <button aria-pressed="false" data-zh="固定指令">Input</button>
-            <button aria-pressed="false" data-zh="训练">Training</button>
-            <button aria-pressed="false" data-zh="部署">Replay</button>
+    <section class="chapter" id="film" aria-labelledby="film-title">
+      <div class="wrap">
+        <div class="film-heading">
+          <div>
+            <p class="eyebrow" data-zh="δReplay · 英文解说">δReplay · Narrated in English</p>
+            <h2 id="film-title" data-zh="保存的落日，怎么变了？">What changed in the sunset?</h2>
           </div>
-          <button id="zoom" type="button" aria-haspopup="dialog"><svg class="icon"><use href="#expand"/></svg><span data-zh="放大图解">Enlarge figure</span></button>
+          <div class="switch" id="film-mode" role="group" aria-label="Film or experiment">
+            <button type="button" aria-pressed="true" aria-controls="watch-view"><svg class="icon"><use href="#play"/></svg><span data-zh="看短片">Film</span></button>
+            <button type="button" aria-pressed="false" aria-controls="delta-lab"><svg class="icon"><use href="#adjust"/></svg><span data-zh="试滑块">Try the slider</span></button>
+          </div>
         </div>
-        <figure id="architecture">
-          <div id="scheme"></div>
-          <figcaption id="model-note" aria-live="polite"></figcaption>
-        </figure>
+        <div id="watch-view">
+          <div class="film-theatre">
+            <div id="film-deck">
+              <div class="film-screen">
+                <video id="project-film" preload="none" playsinline controls poster="media/film-cover.webp" aria-label="δReplay project film" src="media/delta-replay.mp4">
+                  <track kind="captions" label="English" srclang="en" src="media/en.vtt">
+                  <track kind="subtitles" label="中文" srclang="zh" src="media/zh.vtt">
+                </video>
+                <button class="film-trigger" type="button" aria-label="Play film"><svg class="icon"><use href="#play"/></svg></button>
+              </div>
+              <p id="film-subtitle" dir="auto"></p>
+              <div class="film-console">
+                <div class="film-seek">
+                  <div class="film-rail"></div>
+                  <input type="range" id="film-progress" value="0" min="0" max="76" step="0.05" aria-label="Seek">
+                </div>
+                <div class="film-controls">
+                  <button type="button" id="film-play" aria-label="Play"><svg class="icon"><use href="#play"/></svg></button>
+                  <button type="button" id="film-volume" aria-label="Mute"><svg class="icon"><use href="#speaker"/></svg></button>
+                  <span class="film-time"><span id="film-current">0:00</span> / 1:16</span>
+                  <select id="film-speed" aria-label="Playback speed"><option value="0.75">0.75×</option><option selected value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select>
+                  <select id="film-cc" aria-label="Captions"><option value="en">English</option><option value="zh">中文</option><option value="off" data-zh="关闭字幕">Off</option></select>
+                  <button type="button" id="film-full" aria-label="Full screen"><svg class="icon"><use href="#expand"/></svg></button>
+                </div>
+              </div>
+            </div>
+            <div class="film-index">
+              <p data-zh="章节">Chapters</p>
+              <div id="film-chapters" role="group" aria-label="Chapters"></div>
+            </div>
+          </div>
+          <div class="film-caption">
+            <button type="button" id="film-explore"><svg class="icon"><use href="#adjust"/></svg><span></span></button>
+            <a href="media/delta-replay.mp4" download="deltaReplay.mp4"><span data-zh="下载短片">Download film</span><svg class="icon"><use href="#down"/></svg></a>
+          </div>
+          <p id="film-error" role="status" hidden data-zh="当前浏览器无法播放。请下载 MP4 或切换到「试滑块」。">Playback unavailable. Download the MP4 or try the slider.</p>
+        </div>
+        <div id="delta-lab" hidden></div>
       </div>
     </section>
-
     <section class="chapter" id="edits">
       <div class="wrap">
         <p class="eyebrow" data-zh="保存的编辑">Saved edits</p>
@@ -108,6 +155,26 @@
           </figure>
         </div>
         <p class="credit" data-zh="原图来自 GEditBench v2，编辑参考由 FLUX.2 Klein 生成。这两组照片展示用户想要的效果，兼容性实验结果见下方。">GEditBench v2 photographs with FLUX.2 Klein edit references. These pairs illustrate the desired looks. The replay experiments are reported below.</p>
+      </div>
+    </section>
+
+    <section class="chapter" id="model">
+      <div class="wide">
+        <p class="eyebrow" data-zh="δReplay · 模型结构">δReplay · Model architecture</p>
+        <h2 data-zh="如何让新解码器记住旧滑块？">How can a new decoder remember an old slider?</h2>
+        <div class="model-tools">
+          <div class="switch" id="stages" role="group" aria-label="Diagram view">
+            <button aria-pressed="true" data-zh="全图">All</button>
+            <button aria-pressed="false" data-zh="固定指令">Input</button>
+            <button aria-pressed="false" data-zh="训练">Training</button>
+            <button aria-pressed="false" data-zh="部署">Replay</button>
+          </div>
+          <button id="zoom" type="button" aria-haspopup="dialog"><svg class="icon"><use href="#expand"/></svg><span data-zh="放大图解">Enlarge figure</span></button>
+        </div>
+        <figure id="architecture">
+          <div id="scheme"></div>
+          <figcaption id="model-note" aria-live="polite"></figcaption>
+        </figure>
       </div>
     </section>
 
@@ -150,7 +217,11 @@
 
     <section id="results" class="chapter">
       <div class="wrap">
-        <p class="eyebrow" data-zh="实验结果">Replay experiments</p>
+        <div class="study-nav">
+          <p class="eyebrow" data-zh="实验结果 · RAVDESS">Replay experiments · RAVDESS</p>
+          <a href="#remap"><span data-zh="滑块校准">Recalibration</span><svg class="icon"><use href="#down"/></svg></a>
+          <a href="#transitions"><span data-zh="连续转场">Transitions</span><svg class="icon"><use href="#down"/></svg></a>
+        </div>
         <h2 data-zh="同一条指令，从一帧到整段转场">One saved edit, from a still to a transition</h2>
         <p class="lead" data-zh="在 RAVDESS 的 96 条人脸运动指令上，我们让两种训练方法取得相近的重建收益。用两个随机种子，在训练和校准都没见过的 0.425 和 0.675 两个强度上测试，响应蒸馏相对端点蒸馏将回放误差降低了 20.1%–25.2%。">We matched reconstruction gains across two training methods on 96 RAVDESS facial motion commands. Across two seeds and two strengths held out from training and calibration (0.425 and 0.675), response distillation reduced replay error by 20.1–25.2% relative to endpoint distillation.</p>
         <div class="evidence">
@@ -169,14 +240,40 @@
           </figure>
         </div>
         <p class="credit" data-zh="每条指令均匀回放 33 帧，每组 8 位未参与该组训练的演员、32 条指令。图中为种子 11 下按演员取平均的实测值。">33 evenly spaced frames per command. Each fold contains 32 commands from eight held-out actors. Values are actor averages for seed 11.</p>
-        <div class="findings">
-          <h3 data-zh="什么时候需要重新训练？">When does the decoder need training?</h3>
-          <div class="prose">
-            <p data-zh="对于 ADE20K 的局部形变，在端点蒸馏模型上用一条共享映射重新校准滑块，能将半强度处的回放误差降低约 15%。人脸指令则不同，即使拿旧画面逐张寻找更接近的刻度，误差也只减少了不到 1%。">For local warps on ADE20K, a shared slider recalibration removed about 15% of the endpoint model’s drift at half strength. For the speech commands, even searching with the old image as a reference recovered less than 1% of drift.</p>
-            <p data-zh="连续播放时，还要看相邻两帧怎样变化。对 ADE20K 中未见的指令组合，在响应监督上加入一阶和二阶差分后，帧间误差的降幅中位数为 11.9%。但在 Stable Diffusion 的部分升级实验里，加入二阶差分后帧间更接近旧版，整帧却偏得更远。">For unseen pairs of ADE20K commands, adding first and second differences to response supervision reduced frame-change error by a median of 11.9%. In Stable Diffusion tests, adding the second difference could bring frame changes closer to the old sequence while moving the individual images farther away.</p>
-            <p data-zh="这些误差衡量旧设置能否精确复现。旧版画面也可能有瑕疵，因此还要另行检查编辑是否符合目标。">These errors measure how closely a saved edit replays. Old outputs can contain artifacts, so we also check fidelity to the intended edit separately.</p>
+        <p class="lead practical" data-zh="也可以试着把滑块挪一点，看看能否找回旧画面。在这组人脸实验中，即使拿旧输出作参考，逐图寻找更合适的强度，平均也只能消除不到 1% 的漂移。换成场景编辑，情况会怎样？">Could we recover the old frame simply by nudging the slider? For these facial commands, even a per-image search with access to the old output recovered less than 1% of the drift. What happens with scene edits?</p>
+      </div>
+    </section>
+    <section id="remap" class="chapter tint"><div class="wrap" id="map-study"></div></section>
+    <section id="transitions" class="chapter">
+      <div class="wrap">
+        <p class="eyebrow" data-zh="连续转场 · ADE20K 与 Stable Diffusion">Transitions · ADE20K and Stable Diffusion</p>
+        <h2 data-zh="每一帧都更接近，转场就更准吗？">Do closer frames make a closer transition?</h2>
+        <p class="lead" data-zh="如果每一帧都单独找最接近旧版的刻度，播放时滑块就可能忽快忽慢。我们在两次 ADE20K 测试中为每一帧搜索 145 个刻度。画面误差降低了 2.8%–4.5%，相邻帧的变化误差却增加了 18.9%–24.4%。">Choosing the closest slider setting for each frame can make a transition speed up or slow down. In two ADE20K tests, searching 145 settings per frame cut image error by 2.8–4.5% but increased error in frame-to-frame changes by 18.9–24.4%.</p>
+        <div id="comparison"></div>
+        <details class="mechanism">
+          <summary data-zh="为什么约束变化的快慢，还可能让终点漂移？">Why can matching changes leave the endpoint further away?</summary>
+          <div class="mechanism-body">
+            <div class="prose">
+              <p data-zh="把新旧响应之差记作 e。假设每一步都比旧版少走 0.00625，走完 32 步，终点就会相差 0.20。因为每一步的偏差都相同，连续两步相减得到的二阶差分却始终为零。">Let e be the difference between new and old responses. If every step falls short by 0.00625, the endpoint is off by 0.20 after 32 steps. Each shortfall is identical, so the second difference is zero throughout.</p>
+              <p data-zh="实际训练中，终点和二阶差分共用同一组适配器参数。我们在 Stable Diffusion 的两组数据和两个种子上测到两项目标的梯度余弦均为负。去掉与终点梯度平行的分量后，同样大小的更新对终点的损害减小。">The endpoint and second-difference losses update the same adapter. Their gradients pointed partly against each other in all four Stable Diffusion fits. Removing the component parallel to the endpoint gradient reduced the endpoint penalty for the same step length.</p>
+            </div>
+            <figure>
+              <svg viewBox="0 0 390 225" aria-hidden="true">
+                <path d="M19 22V191H373" fill="none" stroke="#cbcde0"/>
+                <path d="M19 191 330 23" stroke="#5a50ac" stroke-width="4"/>
+                <path d="M19 191 330 56.6" stroke="#cf5c33" stroke-width="4"/>
+                <path d="M335 23h10m-5 0v33.6m-5 0h10" stroke="currentColor" fill="none" stroke-width="1.5"/>
+                <g fill="currentColor" font-size="15"><text x="348" y="45">0.20</text><text x="16" y="213">0</text><text x="324" y="213">32</text></g>
+              </svg>
+              <figcaption class="credit" data-zh="假设示例 · 紫色为旧版，橙色为新版。横轴为帧序号，纵轴为编辑响应。">Illustration · Old (purple) and new (orange) responses by frame.</figcaption>
+            </figure>
           </div>
-        </div>
+        </details>
+        <aside class="takeaway">
+          <h3 data-zh="升级时，先问什么值得保留">What should survive an upgrade?</h3>
+          <p data-zh="旧版也会留下重影或纹理。复现历史工程时，我们检查保存的刻度和连续回放。要交付一张更好的新图时，还要看它和编辑目标的距离。比如 Stable Diffusion 的公开升级版在第一组 60 个案例中，把编辑区域内的参考误差从 0.0852 降到了 0.0750，尽管旧预设的画面也随之改变。">Old edits can contain ghosting or unwanted texture. For an archived project, check the saved settings and the transitions between them. For a new export, check the intended edit too. In the first 60 Stable Diffusion cases, the public upgrade reduced error inside the edit mask from 0.0852 to 0.0750 against the reference, even as saved edits changed.</p>
+          <p class="credit" data-zh="回放误差衡量对旧版的复现精度。实验未评估人眼对自然度的判断。">Replay error measures agreement with the old output. These experiments did not evaluate perceived naturalness.</p>
+        </aside>
       </div>
     </section>
   </main>
@@ -186,5 +283,9 @@
     <div class="full-pair"></div>
   </dialog>
   <script src="model.js" defer></script>
+  <script src="lab.js" defer></script>
+  <script src="film.js" defer></script>
+  <script src="remap.js" defer></script>
+  <script src="study.js" defer></script>
 </body>
 </html>

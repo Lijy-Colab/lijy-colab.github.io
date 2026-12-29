@@ -1,0 +1,221 @@
+#delta-lab {
+  --dl-old:#6558bd;
+  --dl-new:#e27041;
+  text-align:left;
+  color:var(--ink);
+  font-size:15px;
+  font-variant-numeric:tabular-nums;
+  letter-spacing:-.012em;
+}
+#delta-lab .dl-scenes {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:4px;
+  border-radius:13px;
+  overflow:hidden;
+}
+#delta-lab .dl-scene {position:relative;aspect-ratio:1.9;isolation:isolate}
+#delta-lab .dl-scene img {
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:50% 46%;
+  user-select:none;
+  pointer-events:none;
+}
+#delta-lab .dl-scene figcaption {
+  position:absolute;
+  inset:auto 0 0;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:48px 5% 3%;
+  color:white;
+  background:linear-gradient(transparent,#09092420 25%,#090924a6);
+  font-weight:580;
+  text-shadow:0 1px 5px #100b29b0;
+  line-height:1.3;
+}
+#delta-lab .dl-scene span {display:flex;align-items:center;gap:8px}
+#delta-lab .dl-scene span::before {
+  content:"";
+  display:block;
+  width:9px;
+  height:9px;
+  background:#bdb0ff;
+  border-radius:50%;
+}
+#delta-lab .dl-next span::before {background:#ffa477}
+#delta-lab .dl-scene b {font-size:clamp(17px,2vw,25px);letter-spacing:-.03em;font-weight:590}
+#delta-lab .dl-strip {
+  display:flex;
+  align-items:center;
+  gap:clamp(12px,1.6vw,24px);
+  padding:18px 0;
+  border-bottom:1px solid var(--line);
+}
+#delta-lab .dl-play {
+  width:42px;
+  height:42px;
+  flex:none;
+  border-radius:50%;
+  background:var(--ink);
+  color:white;
+  display:grid;
+  place-items:center;
+}
+#delta-lab .dl-play:hover {background:var(--blue)}
+#delta-lab .dl-play svg {width:48%;fill:currentColor}
+#delta-lab .dl-play:not(.dl-running) path:last-child,
+#delta-lab .dl-play.dl-running path:first-child {display:none}
+#delta-lab .dl-strip label {white-space:nowrap;color:var(--copy)}
+#delta-lab .dl-strip b {color:var(--ink);font-weight:645;margin-left:3px}
+#delta-lab #dl-strength {
+  flex:1;
+  width:100%;
+  min-width:0;
+  height:40px;
+  touch-action:pan-y;
+  appearance:none;
+  background:linear-gradient(90deg,#8173d4,#bc747f,#f19862) no-repeat center / 100% 5px;
+  border-radius:6px;
+}
+#delta-lab #dl-strength::-webkit-slider-thumb {
+  appearance:none;
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  border:3px solid white;
+  background:var(--ink);
+  box-shadow:0 0 1px #171636ab,0 1px 5px #17163670;
+}
+#delta-lab #dl-strength::-moz-range-thumb {
+  width:12px;
+  height:12px;
+  border-radius:50%;
+  border:3px solid white;
+  background:var(--ink);
+  box-shadow:0 0 1px #171636ab,0 1px 5px #17163670;
+}
+#delta-lab .dl-jump,#delta-lab .dl-points {display:flex;align-items:center;gap:7px}
+#delta-lab .dl-jump button,#delta-lab .dl-points button {
+  font-weight:570;
+  line-height:1;
+  border:1px solid var(--line);
+  border-radius:32px;
+  font-size:14px;
+  background:white;
+  color:var(--copy);
+}
+#delta-lab .dl-jump button {min-height:36px;padding:0 13px}
+#delta-lab .dl-jump button:hover,#delta-lab .dl-points button:hover {border-color:var(--dl-old)}
+#delta-lab .dl-jump button[aria-pressed=true] {background:#f0effa;border-color:#d5d1f5;color:#50429c}
+#delta-lab .dl-experiment {
+  display:grid;
+  grid-template-columns:1.1fr minmax(195px,1fr) 1fr;
+  align-items:center;
+  gap:clamp(16px,3.6vw,48px);
+  padding:20px 0;
+  border-bottom:1px solid var(--line);
+}
+#delta-lab .dl-heading,#delta-lab .dl-read>div:first-child {font-weight:580;text-wrap:balance}
+#delta-lab .dl-points {margin-top:10px}
+#delta-lab .dl-points button {
+  display:flex;
+  gap:7px;
+  align-items:center;
+  justify-content:center;
+  padding:0 14px;
+  min-height:40px;
+}
+#delta-lab .dl-points button[aria-pressed=true] {background:var(--blue);color:white;border-color:var(--blue)}
+#delta-lab .dl-points span {position:relative;width:11px;height:11px}
+#delta-lab .dl-points span::before,#delta-lab .dl-points span::after {
+  content:"";
+  position:absolute;
+  top:5px;
+  left:0;
+  width:11px;
+  height:1.5px;
+  background:currentColor;
+  border-radius:2px;
+}
+#delta-lab .dl-points span::after {transform:rotate(90deg)}
+#delta-lab .dl-points [aria-pressed=true] span::before {transform:translate(-3px,1.5px) rotate(45deg);width:6px}
+#delta-lab .dl-points [aria-pressed=true] span::after {transform:translate(2px,-.5px) rotate(-47deg)}
+#delta-lab .dl-curve {
+  width:100%;
+  max-width:290px;
+  display:block;
+  justify-self:center;
+  cursor:ew-resize;
+  touch-action:pan-y;
+  fill:none;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  stroke-width:2.5;
+}
+#delta-lab .dl-grid {stroke:#e6e7f1;stroke-width:1}
+#delta-lab .dl-area {fill:#f7edea}
+#delta-lab .dl-original {stroke:var(--dl-old);stroke-width:3.5}
+#delta-lab .dl-fitted {stroke:var(--dl-new);stroke-width:2.3}
+#delta-lab .dl-anchor {fill:white;stroke:var(--dl-old)}
+#delta-lab .dl-marker {stroke:var(--ink);stroke-width:1;stroke-dasharray:2 4}
+#delta-lab .dl-ref {fill:var(--dl-old);stroke:white;stroke-width:1.4}
+#delta-lab .dl-alt {fill:var(--dl-new);stroke:white;stroke-width:1.4}
+#delta-lab .dl-read {text-align:right}
+#delta-lab .dl-digits {
+  letter-spacing:-.045em;
+  font-size:clamp(23px,3.2vw,41px);
+  line-height:1.2;
+  white-space:nowrap;
+  margin-top:6px;
+}
+#delta-lab .dl-base {color:var(--quiet);font-size:.63em;letter-spacing:-.035em;vertical-align:middle}
+#delta-lab .dl-digits b {color:var(--blue);font-weight:650;vertical-align:middle}
+#delta-lab .dl-note {margin-top:14px;color:var(--quiet);font-size:13.5px;line-height:1.6;text-wrap:pretty}
+@media(max-width:920px){
+  #delta-lab .dl-experiment {grid-template-columns:1.1fr 1fr .85fr;gap:16px}
+  #delta-lab .dl-points button {padding:0 11px}
+}
+@media(max-width:740px){
+  #delta-lab {font-size:14px}
+  #delta-lab .dl-scenes {border-radius:9px;gap:2px}
+  #delta-lab .dl-scene {aspect-ratio:1.3}
+  #delta-lab .dl-strip {
+    display:grid;
+    grid-template-columns:40px auto 1fr;
+    gap:4px 12px;
+    padding:10px 0 12px;
+  }
+  #delta-lab .dl-play {width:38px;height:38px}
+  #delta-lab .dl-jump {grid-column:1/-1;justify-content:center}
+  #delta-lab .dl-jump button {padding:0 17px;font-size:13px}
+  #delta-lab .dl-experiment {grid-template-columns:1fr 1fr;gap:13px;padding:14px 0}
+  #delta-lab .dl-controls {grid-column:1/-1;text-align:center}
+  #delta-lab .dl-points {margin-top:7px;justify-content:center}
+  #delta-lab .dl-points button {padding:0 16px}
+  #delta-lab .dl-curve {width:100%;max-width:206px;justify-self:end}
+  #delta-lab .dl-read {text-align:left;padding-left:8px}
+  #delta-lab .dl-digits {margin-top:3px;font-size:clamp(21px,5.7vw,30px)}
+  #delta-lab .dl-note {font-size:12.5px;margin-top:10px}
+}
+@media(max-width:540px){
+  #delta-lab .dl-scene {aspect-ratio:1.06}
+  #delta-lab .dl-scene figcaption {flex-direction:column;align-items:start;gap:2px;padding:32px 7% 6%;font-size:12px}
+  #delta-lab .dl-scene span {gap:5px}
+  #delta-lab .dl-scene span::before {width:7px;height:7px}
+  #delta-lab .dl-scene b {font-size:19px}
+  #delta-lab .dl-strip label {font-size:12px;line-height:1.3}
+  #delta-lab .dl-strip b {margin:0;display:block;font-size:14px}
+  #delta-lab .dl-read {padding-left:0}
+  #delta-lab .dl-curve {stroke-width:3.5}
+}
+@media(max-width:380px){
+  #delta-lab .dl-strip {column-gap:7px}
+  #delta-lab .dl-points button {padding:0 13px}
+  #delta-lab .dl-experiment {column-gap:10px;grid-template-columns:minmax(0,1fr) auto}
+  #delta-lab .dl-read {min-width:125px}
+}

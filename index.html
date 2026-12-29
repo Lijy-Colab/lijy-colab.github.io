@@ -9,9 +9,14 @@
   <link rel="icon" href="assets/jl.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
   <style>
-    .echo-name{white-space:nowrap}
-    #electrodes .actions{flex-wrap:wrap;row-gap:0}
-    @media(max-width:440px){#electrodes .actions{column-gap:13px}}
+    .echo-name,.replay-name{white-space:nowrap}
+    #electrodes .actions,#slider .actions{flex-wrap:wrap;row-gap:0}
+    #slider h3 a{display:block;text-wrap:balance}
+    #slider .abstract{text-wrap:balance}
+    @media(max-width:440px){#electrodes .actions,#slider .actions{column-gap:13px}}
+    .greek-delta{position:relative;display:inline-block;width:.728em;height:.927em;margin-right:.045em;line-height:1;vertical-align:-.036em;overflow:hidden;color:transparent;letter-spacing:0}
+    .greek-delta svg{position:absolute;inset:0;width:100%;height:100%;fill:var(--accent)}
+    @media(forced-colors:active){.greek-delta svg{fill:LinkText}}
     .greek-tau{position:relative;display:inline-block;width:.83em;height:.698em;line-height:1;vertical-align:-.015em;overflow:hidden;color:transparent;letter-spacing:0}
     .greek-tau svg{position:absolute;inset:0;width:100%;height:100%;fill:var(--accent)}
     @media(forced-colors:active){.greek-tau svg{fill:LinkText}}
@@ -138,11 +143,12 @@
       </div>
       <div class="project-text">
         <div class="meta"><span data-zh="图像编辑">Image editing</span><b></b><span data-zh="CVPR 2027 在审">CVPR 2027 under review</span></div>
-        <h3><a href="same-slider/" target="_blank" rel="noopener">δReplay · Same Slider, Different Edit: <span style="white-space:nowrap">Backward-Compatible</span> Decoder Upgrades</a></h3>
+        <h3><a href="same-slider/" target="_blank" rel="noopener"><span class="replay-name"><span class="greek-delta">δ<svg viewBox="0 0 82 104" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="M44 40C31 32 23 26 24 17C25 7 37 1 54 1C69 1 81 5 81 13C81 18 77 22 72 22C64 22 57 8 45 8C41 8 38 10 38 13C38 18 47 22 59 31C71 40 77 49 75 63C72 85 54 103 30 103C11 103 -1 91 2 73C5 55 22 42 44 40ZM51 46C38 46 26 57 22 76C19 88 22 96 31 96C43 96 54 79 56 64C58 56 56 50 51 46Z"/></svg></span>Replay</span> · Same Slider, Different Edit: <span style="white-space:nowrap">Backward-Compatible</span> <span style="white-space:nowrap">Decoder Upgrades</span></a></h3>
         <p class="authors"><strong>Junyun Li</strong> <span data-zh="（第一作者）">(first author)</span></p>
-        <p class="abstract" data-zh="解码器升级后，同一刻度可能给出不同的画面。我用多强度响应蒸馏，让新模型在改善重建的同时，尽量复现用户保存的编辑和连续转场。">A decoder upgrade can change a saved edit. We train the new decoder at multiple slider settings to preserve both individual edits and visual transitions as reconstruction improves.</p>
+        <p class="abstract" data-zh="解码器升级后，满格效果一致，中间刻度却可能变了。我让新解码器学习旧版在不同强度下产生的变化。在 96 条面部运动指令上，重建收益相近时，两个未见强度的回放误差比端点蒸馏低 20.1%–25.2%。">After a decoder upgrade, two sliders can agree at full strength yet disagree halfway. I trained the decoder to match changes at several strengths. Across 96 facial motion commands, replay error at two unseen strengths fell 20.1–25.2% relative to endpoint distillation at similar reconstruction gains.</p>
         <div class="actions">
           <a href="same-slider/" target="_blank" rel="noopener"><span data-zh="项目主页">Project page</span><svg class="icon"><use href="#i-arrow"/></svg></a>
+          <a href="same-slider/#film" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-zh="短片 · 76 秒">Video · 76s</span></a>
           <a href="same-slider/#model" target="_blank" rel="noopener"><span data-zh="模型图解">Model diagram</span><svg class="icon"><use href="#i-arrow"/></svg></a>
         </div>
       </div>
