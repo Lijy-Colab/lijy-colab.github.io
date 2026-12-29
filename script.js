@@ -55,6 +55,7 @@
     langButton.setAttribute('aria-label',tr('切换到中文','Switch to English'));
     label(copyButton,'Copy email address','复制邮箱');
     label($('.compare input'),'Drag to compare two illustrative color edits','拖动对比两种调色示意效果');
+    $('.echo-cover img').alt=tr('τ-EchoWM · Illustration of the wound electrode layers of a lithium-ion cell','τ-EchoWM · 锂离子电芯的电极卷层示意图');
     projectLinks.forEach(a=>{a.search='?lang='+tr('en','zh')});
     label($('#full'),'Toggle full screen','切换全屏');
     $('nav').setAttribute('aria-label',tr('Main','主导航'));
