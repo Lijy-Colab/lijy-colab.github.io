@@ -52,6 +52,7 @@
     langButton.setAttribute('aria-label',tr('切换到中文','Switch to English'));
     label(copyButton,'Copy email address','复制邮箱');
     label($('.compare input'),'Drag to compare two illustrative color edits','拖动对比两种调色示意效果');
+    $$('#slider a').forEach(a=>{a.search='?lang='+tr('en','zh')});
     label($('#full'),'Toggle full screen','切换全屏');
     $('nav').setAttribute('aria-label',tr('Main','主导航'));
     video.setAttribute('aria-label',tr('Robot adapting to a moving hand during a cup handover','递杯时机械臂跟随接杯者的手调整轨迹'));

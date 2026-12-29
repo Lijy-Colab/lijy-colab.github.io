@@ -130,14 +130,13 @@
       </div>
       <div class="project-text">
         <div class="meta"><span data-zh="图像编辑">Image editing</span><b></b><span data-zh="CVPR 2027 在审">CVPR 2027 under review</span></div>
-        <h3>Same Slider, Different Edit: <span style="white-space:nowrap">Backward-Compatible</span> Decoder Upgrades</h3>
+        <h3><a href="same-slider/" target="_blank" rel="noopener">δReplay · Same Slider, Different Edit: <span style="white-space:nowrap">Backward-Compatible</span> Decoder Upgrades</a></h3>
         <p class="authors"><strong>Junyun Li</strong> <span data-zh="（第一作者）">(first author)</span></p>
-        <p class="abstract" data-zh="解码器升级后，同一个滑块位置可能产生不同的编辑效果。我研究如何让旧指令在新模型中保留原来的编辑强度和过渡效果。">A decoder upgrade can change what the same slider setting does. I study how to preserve both the strength of an edit and the transitions between edits.</p>
-        <div class="actions"><button class="expand" aria-expanded="false" aria-controls="slider-extra"><span data-zh="研究详情">Details</span><svg class="icon"><use href="#i-chevron"/></svg></button></div>
-      </div>
-      <div class="extra" id="slider-extra" hidden>
-        <div lang="en"><h4>Keeping existing controls usable</h4><p>I trained an upgraded decoder to match how the previous model responds at different edit strengths. At two unseen strengths, response distillation reduced drift by 20.1%–25.2% relative to endpoint distillation. On held-out ADE20K instruction pairs, supervising differences between edits reduced the median frame-difference RMS by 11.9%.</p><p class="note">Drag the divider to compare two illustrative color treatments. The artwork is a conceptual example.</p></div>
-        <div lang="zh-Hans"><h4>让旧的编辑指令继续有效</h4><p>我用响应蒸馏来校准不同强度下的编辑效果，再用差分监督约束连续过渡。在两个未见强度下，相比端点蒸馏，响应蒸馏使漂移降低了 20.1%–25.2%。在未见的 ADE20K 指令对上，差分监督将帧差均方根的中位数降低了 11.9%。</p><p class="note">拖动分隔线可以比较同一幅风景的两种调色效果。插图仅用来解释研究问题。</p></div>
+        <p class="abstract" data-zh="解码器升级后，同一刻度可能给出不同的画面。我用多强度响应蒸馏，让新模型在改善重建的同时，尽量复现用户保存的编辑和连续转场。">A decoder upgrade can change a saved edit. We train the new decoder at multiple slider settings to preserve both individual edits and visual transitions as reconstruction improves.</p>
+        <div class="actions">
+          <a href="same-slider/" target="_blank" rel="noopener"><span data-zh="项目主页">Project page</span><svg class="icon"><use href="#i-arrow"/></svg></a>
+          <a href="same-slider/#model" target="_blank" rel="noopener"><span data-zh="模型图解">Model diagram</span><svg class="icon"><use href="#i-arrow"/></svg></a>
+        </div>
       </div>
     </article>
     <article id="electrodes" class="project">
@@ -173,6 +172,6 @@
 </main>
 <footer class="wrap"><span>© <span data-zh="李俊运">Junyun Li</span></span><span class="footer-sep"></span><span data-zh="清华大学 · 北京">Tsinghua University, Beijing</span><a href="#top"><span data-zh="回到顶部">Back to top</span><svg class="icon"><use href="#i-up"/></svg></a></footer>
 <div class="toast" role="status" aria-live="polite"></div>
-<script src="script.js"></script>
+<script src="script.js?v=slider"></script>
 </body>
 </html>

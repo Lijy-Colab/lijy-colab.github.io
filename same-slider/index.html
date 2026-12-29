@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>δReplay · Same Slider, Different Edit</title>
+  <meta name="description" content="What happens to saved edits when the decoder changes? Explore response distillation and replay errors for still images and visual transitions.">
+  <meta name="theme-color" content="#ffffff">
+  <meta property="og:title" content="δReplay · Same Slider, Different Edit">
+  <meta property="og:description" content="Backward-Compatible Decoder Upgrades · Junyun Li, Tsinghua University">
+  <meta property="og:image" content="https://lijy-colab.github.io/same-slider/media/autumn.png">
+  <link rel="icon" href="delta.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="project.css">
+  <script>try {if ((new URLSearchParams(location.search).get('lang') || localStorage.getItem('jl-lang')) === 'zh') document.documentElement.lang='zh-Hans'} catch {}</script>
+  <script src="project.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v17m-7-7 7 7 7-7"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M5 10V5h5M14 5h5v5M19 14v5h-5m-4 0H5v-5"/></symbol>
+    <symbol id="arrows" viewBox="0 0 24 24"><path d="m9 7-5 5 5 5m6-10 5 5-5 5"/></symbol>
+  </svg>
+  <a class="skip" href="#model" data-zh="跳至研究内容">Skip to research</a>
+  <header>
+    <div class="bar">
+      <a href="#overview" class="brand" aria-label="δReplay">
+        <img alt="Δ" src="delta.svg" width="29" height="26">
+        <span>Replay</span>
+      </a>
+      <nav aria-label="Sections">
+        <a href="#overview" aria-current="location" data-zh="概览">Overview</a>
+        <a href="#model" data-zh="模型">Model</a>
+        <a href="#edits" data-zh="示例">Edits</a>
+        <a href="#method" data-zh="方法">Method</a>
+        <a href="#results" data-zh="实验结果">Results</a>
+      </nav>
+      <button id="language" type="button" data-zh="EN">中文</button>
+      <a class="home" href="../#slider" data-home><span data-zh="个人主页">Homepage</span><svg class="icon"><use href="#out"/></svg></a>
+    </div>
+  </header>
+
+  <main>
+    <section id="overview">
+      <div class="intro">
+        <h1><span><i>δ</i>Replay</span></h1>
+        <p class="subtitle"><span data-zh="同一刻度，不同画面">Same Slider, Different Edit:</span><span class="sep" aria-hidden="true" data-zh=" · "> </span><span data-zh="解码器升级后的编辑兼容性">Backward-Compatible Decoder Upgrades</span></p>
+        <p class="byline"><a href="../#slider" data-home data-zh="李俊运">Junyun Li</a> <span data-zh="（第一作者）">(first author)</span> <i></i> <span data-zh="清华大学">Tsinghua University</span></p>
+      </div>
+      <figure class="panorama">
+        <div class="art" style="--split:50%">
+          <img class="lake warm" src="../assets/landscape-b.svg" fetchpriority="high" alt="">
+          <img class="lake cool" src="../assets/landscape-a.svg" fetchpriority="high" alt="">
+          <span class="divider" aria-hidden="true"><svg class="icon"><use href="#arrows"/></svg></span>
+          <input id="wipe" type="range" min="0" max="100" value="50" aria-label="Compare cool and warm versions of the same mountain illustration">
+          <span class="tag left" data-zh="冷调">Cool light</span>
+          <span class="tag right" data-zh="暖调">Warm light</span>
+        </div>
+        <figcaption class="wide">
+          <span data-zh="拖动分隔线，对比同一幅插画的两种色调。">Drag the divider to compare two color treatments of the same illustration.</span>
+          <a href="#model"><span data-zh="查看模型">Explore the model</span><svg class="icon"><use href="#down"/></svg></a>
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="chapter" id="model">
+      <div class="wide">
+        <p class="eyebrow" data-zh="δReplay · 模型结构">δReplay · Model architecture</p>
+        <h2 data-zh="如何让新解码器记住旧滑块？">How can a new decoder remember an old slider?</h2>
+        <div class="model-tools">
+          <div class="switch" id="stages" role="group" aria-label="Diagram view">
+            <button aria-pressed="true" data-zh="全图">All</button>
+            <button aria-pressed="false" data-zh="固定指令">Input</button>
+            <button aria-pressed="false" data-zh="训练">Training</button>
+            <button aria-pressed="false" data-zh="部署">Replay</button>
+          </div>
+          <button id="zoom" type="button" aria-haspopup="dialog"><svg class="icon"><use href="#expand"/></svg><span data-zh="放大图解">Enlarge figure</span></button>
+        </div>
+        <figure id="architecture">
+          <div id="scheme"></div>
+          <figcaption id="model-note" aria-live="polite"></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="chapter" id="edits">
+      <div class="wrap">
+        <p class="eyebrow" data-zh="保存的编辑">Saved edits</p>
+        <h2 data-zh="滑块没动，画面为什么变了？">What happens when you reopen an edit?</h2>
+        <p class="lead" data-zh="你把街边的树调成秋色，选好落日的暖度，保存了工程。下次打开时，软件换了一个更擅长还原细节的解码器。同一条指令、同一个刻度，还能得到你选定的画面吗？">You choose an autumn palette for a street or warmer light for a skyline, then save the project. Later, the editor upgrades its decoder to recover finer details. Will the same command at the same strength still give you the look you chose?</p>
+        <div class="examples">
+          <figure>
+            <button type="button" class="pair" aria-haspopup="dialog" aria-label="Enlarge autumn street comparison" data-alt="放大秋日街道对照">
+              <img src="media/street.jpg" alt="A tree-lined street in shade" data-alt="树荫下的街道" loading="lazy" width="512" height="768">
+              <img src="media/autumn.png" alt="The street with orange leaves and autumn sunlight" data-alt="金色秋阳和红叶下的街道" loading="lazy" width="512" height="768">
+              <svg class="icon"><use href="#expand"/></svg>
+            </button>
+            <figcaption><strong data-zh="秋日街道">Autumn on the street</strong><span data-zh="原图 → 编辑参考">Source → Reference</span></figcaption>
+          </figure>
+          <figure>
+            <button type="button" class="pair" aria-haspopup="dialog" aria-label="Enlarge warm skyline comparison" data-alt="放大城市晚霞对照">
+              <img src="media/skyline.jpg" alt="City skyline at dusk" data-alt="暮色中的城市天际线" loading="lazy" width="608" height="768">
+              <img src="media/sunset.png" alt="The same skyline in golden light" data-alt="金色晚霞中的城市天际线" loading="lazy" width="608" height="768">
+              <svg class="icon"><use href="#expand"/></svg>
+            </button>
+            <figcaption><strong data-zh="城市晚霞">Golden hour downtown</strong><span data-zh="原图 → 编辑参考">Source → Reference</span></figcaption>
+          </figure>
+        </div>
+        <p class="credit" data-zh="原图来自 GEditBench v2，编辑参考由 FLUX.2 Klein 生成。这两组照片展示用户想要的效果，兼容性实验结果见下方。">GEditBench v2 photographs with FLUX.2 Klein edit references. These pairs illustrate the desired looks. The replay experiments are reported below.</p>
+      </div>
+    </section>
+
+    <section class="chapter tint" id="method">
+      <div class="wrap">
+        <p class="eyebrow" data-zh="多强度响应蒸馏">Dose-normalized response distillation</p>
+        <h2 data-zh="满格对齐了，中间呢？">The endpoints match. What about halfway?</h2>
+        <div class="method">
+          <div class="prose">
+            <p data-zh="解码器把模型内部的表示变成图像。我们比较同一张图在编辑前后的差值，把它叫作编辑响应。这样，新解码器可以改善基础重建，同时学习旧版怎样响应滑块。">A decoder turns the model’s internal representation into an image. We subtract its unedited reconstruction from its edited output. Matching this difference lets the new decoder improve reconstruction while learning how the old slider behaved.</p>
+            <p data-zh="在人脸运动实验中，每步都计算起点和满强度，再从 0.30、0.55、0.80 中等概率抽一个内点。起点提供重建基准。对于两个非零强度，我们把响应误差除以各自的强度再平方，取较大的损失与重建损失一起训练。">For facial motion, each step samples one of three interior strengths alongside zero and full strength. Zero anchors reconstruction. At the two nonzero strengths, we divide each response error by its strength before squaring it. We train on the larger loss alongside reconstruction.</p>
+          </div>
+          <figure class="diagram">
+            <div class="key"><span class="original" data-zh="旧版响应">Old response</span><span class="changed" data-zh="升级后响应">After upgrade</span></div>
+            <svg viewBox="0 0 448 244" class="plot" aria-hidden="true">
+              <defs><linearGradient id="gap" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f0a271" stop-opacity=".42"/><stop offset="1" stop-color="#f7c5ae" stop-opacity=".15"/></linearGradient></defs>
+              <g stroke="#d6d5e5" stroke-dasharray="3 5"><path d="M24 25h400M24 85h400M24 145h400"/></g>
+              <path d="M24 18v187h400" fill="none" stroke="#aaaabe"/>
+              <path d="M24 205 424 25Q224 205 24 205" fill="url(#gap)"/>
+              <path d="M24 205 424 25" stroke="#5a50ac" stroke-width="3.5" fill="none"/>
+              <path d="M24 205Q224 205 424 25" stroke="#cf5c33" stroke-width="3.5" fill="none"/>
+              <g class="targets" fill="white" stroke="#5a50ac" stroke-width="2.5">
+                <circle cx="24" cy="205" r="4.5"/><circle cx="144" cy="151" r="4.5"/><circle cx="244" cy="106" r="4.5"/><circle cx="344" cy="61" r="4.5"/><circle cx="424" cy="25" r="4.5"/>
+              </g>
+              <g class="ticks"><text x="24" y="232">0</text><text x="144" y="232">0.30</text><text x="244" y="232">0.55</text><text x="344" y="232">0.80</text><text x="424" y="232">1</text></g>
+              <g id="probe">
+                <path id="guide" stroke="#9c9db4" stroke-dasharray="3 4"/>
+                <path id="gap-line" stroke="#30364f" stroke-width="1.8"/>
+                <circle id="old" r="6.5" stroke="white" stroke-width="2" fill="#5a50ac"/>
+                <circle id="new" r="6.5" stroke="white" stroke-width="2" fill="#cf5c33"/>
+              </g>
+            </svg>
+            <input id="strength" type="range" min="0" max="100" value="50" aria-label="Illustrative edit strength">
+            <div class="reading"><label for="strength"><span data-zh="编辑强度">Strength</span> <output id="t">0.50</output></label><span><span data-zh="响应差">Gap</span> <output id="distance">0.25</output></span></div>
+            <figcaption data-zh="示意曲线 · 拖动滑块查看两条曲线的距离。">Illustrative curves · Move the slider to inspect the gap.</figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section id="results" class="chapter">
+      <div class="wrap">
+        <p class="eyebrow" data-zh="实验结果">Replay experiments</p>
+        <h2 data-zh="同一条指令，从一帧到整段转场">One saved edit, from a still to a transition</h2>
+        <p class="lead" data-zh="在 RAVDESS 的 96 条人脸运动指令上，我们让两种训练方法取得相近的重建收益。用两个随机种子，在训练和校准都没见过的 0.425 和 0.675 两个强度上测试，响应蒸馏相对端点蒸馏将回放误差降低了 20.1%–25.2%。">We matched reconstruction gains across two training methods on 96 RAVDESS facial motion commands. Across two seeds and two strengths held out from training and calibration (0.425 and 0.675), response distillation reduced replay error by 20.1–25.2% relative to endpoint distillation.</p>
+        <div class="evidence">
+          <div>
+            <div class="switch" role="group" aria-label="Replay metric">
+              <button aria-pressed="true" data-zh="整段画面">Frames</button>
+              <button aria-pressed="false" data-zh="帧间变化">Frame changes</button>
+            </div>
+            <p class="number" id="reduction">17.7–28.9%</p>
+            <p id="explanation" aria-live="polite"></p>
+          </div>
+          <figure class="chart">
+            <div class="key"><span class="endpoint" data-zh="端点蒸馏">Endpoint</span><span class="original" data-zh="响应蒸馏">Response</span></div>
+            <div id="bars"></div>
+            <figcaption data-zh="RGB 均方根误差 × 10⁻³ · 越低越接近旧版">RGB RMS in units of 10⁻³ · Lower means closer replay</figcaption>
+          </figure>
+        </div>
+        <p class="credit" data-zh="每条指令均匀回放 33 帧，每组 8 位未参与该组训练的演员、32 条指令。图中为种子 11 下按演员取平均的实测值。">33 evenly spaced frames per command. Each fold contains 32 commands from eight held-out actors. Values are actor averages for seed 11.</p>
+        <div class="findings">
+          <h3 data-zh="什么时候需要重新训练？">When does the decoder need training?</h3>
+          <div class="prose">
+            <p data-zh="对于 ADE20K 的局部形变，在端点蒸馏模型上用一条共享映射重新校准滑块，能将半强度处的回放误差降低约 15%。人脸指令则不同，即使拿旧画面逐张寻找更接近的刻度，误差也只减少了不到 1%。">For local warps on ADE20K, a shared slider recalibration removed about 15% of the endpoint model’s drift at half strength. For the speech commands, even searching with the old image as a reference recovered less than 1% of drift.</p>
+            <p data-zh="连续播放时，还要看相邻两帧怎样变化。对 ADE20K 中未见的指令组合，在响应监督上加入一阶和二阶差分后，帧间误差的降幅中位数为 11.9%。但在 Stable Diffusion 的部分升级实验里，加入二阶差分后帧间更接近旧版，整帧却偏得更远。">For unseen pairs of ADE20K commands, adding first and second differences to response supervision reduced frame-change error by a median of 11.9%. In Stable Diffusion tests, adding the second difference could bring frame changes closer to the old sequence while moving the individual images farther away.</p>
+            <p data-zh="这些误差衡量旧设置能否精确复现。旧版画面也可能有瑕疵，因此还要另行检查编辑是否符合目标。">These errors measure how closely a saved edit replays. Old outputs can contain artifacts, so we also check fidelity to the intended edit separately.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="wide"><a data-home href="../#slider">Junyun Li <svg class="icon"><use href="#out"/></svg></a><a href="#overview"><span data-zh="回到顶部">Back to top</span> ↑</a></footer>
+  <dialog id="viewer" aria-labelledby="viewer-title">
+    <div><strong id="viewer-title"></strong><button autofocus id="close" aria-label="Close">×</button></div>
+    <div class="full-pair"></div>
+  </dialog>
+  <script src="model.js" defer></script>
+</body>
+</html>

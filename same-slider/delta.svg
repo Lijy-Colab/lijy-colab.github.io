@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="36" viewBox="0 0 40 36" fill="none">
+  <defs>
+    <linearGradient id="ridge" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#433985"/><stop offset="1" stop-color="#9281d7"/>
+    </linearGradient>
+    <linearGradient id="sunset" x1="0" y1="1" x2="1" y2="0">
+      <stop stop-color="#cc4565"/><stop offset=".95" stop-color="#ffa052"/>
+    </linearGradient>
+  </defs>
+  <path d="M19.8 1.7 1 34h8.3L23.9 8.8Z" fill="url(#ridge)"/>
+  <path d="M25.1 10.9 21 18l5.2 9H15.7l-4 7H39Z" fill="url(#sunset)"/>
+</svg>
