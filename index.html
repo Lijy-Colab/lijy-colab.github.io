@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Junyun Li · 李俊运</title>
-  <meta name="description" content="Junyun Li (李俊运), undergraduate at Xingjian College, Tsinghua University. Research in human–robot interaction, image editing and scientific machine learning.">
+  <meta name="description" content="Junyun Li (李俊运), undergraduate at Xingjian College, Tsinghua University. I study how models understand the physical world and interact with people.">
   <meta name="theme-color" content="#ffffff">
   <link rel="icon" href="assets/jl.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
@@ -75,14 +75,14 @@
     </div>
     <div class="bio">
       <div lang="en" class="copy">
-        <p>I’m an undergraduate at <a href="https://www.xjc.tsinghua.edu.cn/" target="_blank" rel="noopener">Xingjian College</a>, <a href="https://www.tsinghua.edu.cn/en/" target="_blank" rel="noopener">Tsinghua University</a>. My research focuses on <strong>robotics and embodied AI</strong>.</p>
-        <p>I’m interested in how robots can anticipate what people will do next. During my research internship at Tsinghua’s <a href="https://collegeai.tsinghua.edu.cn/" target="_blank" rel="noopener">College of AI</a>, I worked on <a href="#rho" class="rho-link">ρ</a>, a model that predicts human motion alongside the robot’s own actions.</p>
-        <p>I also study how to preserve image edits across model upgrades and how to simulate ion transport in 3D battery electrodes.</p>
+        <p>I’m an undergraduate at <a href="https://www.xjc.tsinghua.edu.cn/" target="_blank" rel="noopener">Xingjian College</a>, <a href="https://www.tsinghua.edu.cn/en/" target="_blank" rel="noopener">Tsinghua University</a>. I study how models <strong>understand the physical world and interact with people</strong>.</p>
+        <p>In <a href="#electrodes">τ-EchoWM</a>, I ask what a model needs to remember about a battery electrode to predict how ions redistribute when we change the current.</p>
+        <p>My work with <strong>mewolab</strong> focuses on how models interact with people. During my internship at Tsinghua’s <a href="https://collegeai.tsinghua.edu.cn/" target="_blank" rel="noopener">College of AI</a>, I worked on <a href="#rho" class="rho-link">ρ</a>, which lets a robot adjust its actions as its human partner moves.</p>
       </div>
       <div lang="zh-Hans" class="copy">
-        <p>我是李俊运，<a href="https://www.tsinghua.edu.cn/" target="_blank" rel="noopener">清华大学</a><a href="https://www.xjc.tsinghua.edu.cn/" target="_blank" rel="noopener">行健书院</a> 2024 级本科生，主要研究<strong>机器人学与具身智能</strong>。</p>
-        <p>我想让机器人预判人的下一步动作。在<a href="https://collegeai.tsinghua.edu.cn/" target="_blank" rel="noopener">清华大学人工智能学院</a>实习期间，我参与了 <a href="#rho" class="rho-link">ρ</a> 项目，研究如何让机器人在协作中根据人的动作实时调整自己的计划。</p>
-        <p>我也研究如何在模型升级后保持图像编辑效果，以及模拟三维电极中的离子输运。</p>
+        <p>我是李俊运，<a href="https://www.tsinghua.edu.cn/" target="_blank" rel="noopener">清华大学</a><a href="https://www.xjc.tsinghua.edu.cn/" target="_blank" rel="noopener">行健书院</a> 2024 级本科生。我关心<strong>模型如何理解物理世界，又如何与人交互</strong>。</p>
+        <p>在 <a href="#electrodes">τ-EchoWM</a> 中，我从电池电极入手，研究模型需要记住哪些信息，才能预测改变电流后，孔隙里的锂离子会怎样重新分布。</p>
+        <p>我在 <strong>mewolab</strong> 关注模型与人的交互。在<a href="https://collegeai.tsinghua.edu.cn/" target="_blank" rel="noopener">清华大学人工智能学院</a>实习期间，我参与了 <a href="#rho" class="rho-link">ρ</a> 项目，让机器人在协作中根据人的动作实时调整自己的计划。</p>
       </div>
       <div class="contacts">
         <span class="email"><a href="mailto:li-jy24@mails.tsinghua.edu.cn"><svg class="icon"><use href="#i-mail"/></svg>li-jy24@mails.tsinghua.edu.cn</a>
@@ -147,8 +147,8 @@
         <div class="figure-key"><span data-zh="三维电极">3D electrode</span><span data-zh="浓度截面">Concentration</span></div>
       </div>
       <div class="project-text">
-        <div class="meta"><span data-zh="科学机器学习">Scientific machine learning</span><b></b><span data-zh="手稿准备中">In preparation</span></div>
-        <h3><a href="https://lijy-colab.github.io/product-memory/" target="_blank" rel="noopener">Learning Nonlinear Memory for Branching Simulations in 3D Electrodes</a></h3>
+        <div class="meta"><span data-zh="科学机器学习">Scientific machine learning</span><b></b><span data-zh="研究中 · 预投 ICML 2027">In progress · Targeting ICML 2027</span></div>
+        <h3><a href="https://lijy-colab.github.io/product-memory/" target="_blank" rel="noopener">τ-EchoWM: A World Model for Ion Transport in 3D Electrodes</a></h3>
         <p class="authors"><strong>Junyun Li</strong> <span data-zh="（第一作者）">(first author)</span></p>
         <p class="abstract" data-zh="即使总放电量相同，脉冲顺序也会改变电极对下一次电流的响应。我设计了一个 128 维记忆模型，让模拟器从同一状态出发，比较多种后续方案。">Two pulse sequences can deliver the same charge yet leave an electrode in different states. I built a 128-dimensional memory that lets a simulator compare future pulses without replaying the past.</p>
         <div class="actions">
