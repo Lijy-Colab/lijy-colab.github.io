@@ -9,6 +9,8 @@
   const movie = $('.movie'), video = $('video'), play = $('.video-toggle');
   const expandAll = $('.toggleAll'), expanders = $$('.expand');
   const changes = $$('[data-zh]').map(el => [el,el.textContent]);
+  const localizedLinks = $$('a[data-zh-href]').map(el => [el,el.href]);
+  const projectLinks = $$('#slider a, #electrodes a[href="tau-echowm/"]');
   const hashLanguage = new URL(location.href).searchParams.get('lang');
   let zh = (hashLanguage || safeRead('jl-lang')) === 'zh';
   const tr = (en, cn) => zh ? cn : en;
@@ -48,11 +50,12 @@
     root.lang=zh?'zh-Hans':'en';
     document.title=tr('Junyun Li · 李俊运','李俊运 · Junyun Li');
     changes.forEach(([el,en])=>{el.textContent=tr(en,el.dataset.zh)});
+    localizedLinks.forEach(([el,en])=>{el.href=tr(en,el.dataset.zhHref)});
     langButton.querySelector('span').textContent=tr('中文','EN');
     langButton.setAttribute('aria-label',tr('切换到中文','Switch to English'));
     label(copyButton,'Copy email address','复制邮箱');
     label($('.compare input'),'Drag to compare two illustrative color edits','拖动对比两种调色示意效果');
-    $$('#slider a').forEach(a=>{a.search='?lang='+tr('en','zh')});
+    projectLinks.forEach(a=>{a.search='?lang='+tr('en','zh')});
     label($('#full'),'Toggle full screen','切换全屏');
     $('nav').setAttribute('aria-label',tr('Main','主导航'));
     video.setAttribute('aria-label',tr('Robot adapting to a moving hand during a cup handover','递杯时机械臂跟随接杯者的手调整轨迹'));
@@ -123,15 +126,26 @@
     }catch{toast(tr('Full screen unavailable','当前浏览器不支持全屏播放'))}
   });
   const navigation=$$('nav a');
+  const sections=navigation.map(a=>$(a.hash));
   function updateNav(){
     const bottom=scrollY+innerHeight>=root.scrollHeight-3;
-    const section=(bottom||$('#honors').getBoundingClientRect().top<innerHeight*.29)?2:
-      $('#research').getBoundingClientRect().top<innerHeight*.29?1:0;
+    let current=0;
+    sections.forEach((section,i)=>{
+      const top=section.getBoundingClientRect().top;
+      if(top<innerHeight*.29)current=i;
+    });
+    if(bottom){
+      // Several section links can land on the same final scroll position.
+      const target=navigation.findIndex(a=>a.hash===location.hash);
+      current=target>=0 && sections[target].getBoundingClientRect().top>=-1
+        ? target : navigation.length-1;
+    }
     navigation.forEach((a,i)=>{
-      if(i===section)a.setAttribute('aria-current','location');
+      if(i===current)a.setAttribute('aria-current','location');
       else a.removeAttribute('aria-current');
     });
   }
+  window.addEventListener('hashchange',updateNav);
   window.addEventListener('scroll',updateNav,{passive:true});
   window.addEventListener('resize',updateNav);
   language();updateNav();
