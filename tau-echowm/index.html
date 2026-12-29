@@ -16,11 +16,11 @@
 <link rel="icon" href="./branch.svg" type="image/svg+xml">
 <link rel="preload" href="../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./film.webp" as="image">
-<link rel="stylesheet" href="./style.css?v=plain3">
+<link rel="stylesheet" href="./style.css?v=sync4">
 <script>if(new URLSearchParams(location.search).get('lang')==='en')document.documentElement.lang='en'</script>
 <script defer src="./simulation.js"></script>
 <script defer src="./signals.js"></script>
-<script defer src="./site.js?v=plain3"></script>
+<script defer src="./site.js?v=sync4"></script>
 <script defer src="./explorer.js?v=plain3"></script>
 <script defer src="./results.js"></script>
 <script defer src="./volume.js"></script>
@@ -38,7 +38,7 @@
 </header>
 <dialog id="cinema" aria-labelledby="cinema-name">
 <div class="cinema-top"><strong id="cinema-name"><span class="echo-name"><span class="greek-tau">τ<svg viewBox="0 0 100 84" aria-hidden="true" focusable="false"><path d="M2 23C6 8 13 2 29 2H90C96 2 97 0 99 0C98 10 94 17 84 17H62C58 30 53 47 53 56C53 65 57 69 65 69C71 69 78 66 84 62L86 66C79 76 68 83 55 83C40 83 31 75 32 60C33 48 39 31 46 17H27C17 17 11 19 5 26L1 26Z"/></svg></span>-EchoWM</span></strong><span id="clip-title"></span><button type="button" id="exit-film"><span class="zh">关闭</span><span class="en" lang="en">Close</span> <span aria-hidden="true">×</span></button></div>
-<video id="project-film" preload="none" poster="./film.webp" playsinline aria-label="τ-EchoWM" aria-describedby="clip-copy"></video>
+<video id="project-film" preload="none" poster="./film.webp" playsinline aria-label="τ-EchoWM" aria-describedby="clip-title"></video>
 <div class="film-body">
 <div class="control-row"><button type="button" id="play-film" aria-label="播放 / 暂停 · Play / Pause"><i class="icon-play" aria-hidden="true"></i></button>
 <input id="film-time" type="range" min="0" max="42" step="0.01" value="0" aria-label="短片时间 · Seek film">
@@ -46,8 +46,8 @@
 <button id="sound-film" type="button" aria-label="静音 · Mute" aria-keyshortcuts="M"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9H7L12 5V19L7 15H3Z"/><path class="audible" d="M15.5 8a6 6 0 0 1 0 8M18.5 5a10 10 0 0 1 0 14"/><path class="quiet" d="M16 10l5 5m0-5-5 5"/></svg></button>
 <button type="button" id="expand-film" aria-label="全屏 · Full screen"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 8V2H8 M12 2H18V8 M18 12V18H12 M8 18H2V12"/></svg></button></div>
 <div class="chapters chapter-f" aria-label="短片章节 · Film chapters"></div>
-<div class="jump-row"><p id="clip-copy"></p><button type="button" id="jump-scene"></button></div>
-<a id="direct-film" href="./echo.mp4" hidden><span class="zh">浏览器无法播放，打开 MP4 文件</span><span class="en" lang="en">Playback unavailable. Open the MP4 file</span> ↗</a>
+<div class="jump-row"><button type="button" id="jump-scene"></button></div>
+<a id="direct-film" href="./echo.mp4?v=sync4" hidden><span class="zh">浏览器无法播放，打开 MP4 文件</span><span class="en" lang="en">Playback unavailable. Open the MP4 file</span> ↗</a>
 </div>
 </dialog>
 <main>
@@ -62,18 +62,18 @@
 </div>
 <figure class="film">
 <div class="screen">
-<a href="./echo.mp4" id="film-start" aria-haspopup="dialog" aria-controls="cinema" class="film-poster">
+<a href="./echo.mp4?v=sync4" id="film-start" aria-haspopup="dialog" aria-controls="cinema" class="film-poster">
 <img src="./film.webp" width="1600" height="900" alt="" fetchpriority="high">
 <span class="play-video"><svg viewBox="0 0 22 22" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M5 3Q5 1 7 2L20 10Q21 11 20 12L7 20Q5 21 5 19Z"/></svg></span>
 <span class="sr-film"><span class="zh">播放 42 秒短片，英文旁白，中英字幕</span><span class="en" lang="en">Play the 42-second film with English narration and bilingual captions</span></span>
 </a>
 
 </div>
-<figcaption id="film-caption"><span><span class="zh">42 秒 · 英文旁白 · 中英字幕</span><span class="en" lang="en">42 s · English audio · EN / 中文</span></span><a class="save-film" href="./echo.mp4" download="Tau-EchoWM.mp4"><span class="zh">下载视频</span><span class="en" lang="en">Download MP4</span> <span aria-hidden="true">↓</span></a></figcaption>
+<figcaption id="film-caption"><span><span class="zh">42 秒 · 英文旁白 · 中英字幕</span><span class="en" lang="en">42 s · English audio · EN / 中文</span></span><a class="save-film" href="./echo.mp4?v=sync4" download="Tau-EchoWM.mp4"><span class="zh">下载视频</span><span class="en" lang="en">Download MP4</span> <span aria-hidden="true">↓</span></a></figcaption>
 <div class="chapters chapter-hero" aria-label="短片章节 · Film chapters"></div>
 </figure>
 </div>
-<div class="wrap brief"><h2><span class="zh">选定电极里的一个孔，先看<strong>正序和倒序施加同一组脉冲，浓度差多少</strong>。再把电极之前经历的电流换掉，重复这次比较。τ-EchoWM 读取一次电极结构，用 <strong>128 个数</strong>记住每一刻的状态，随时可以从这里试不同的脉冲。</span><span class="en" lang="en">How much does reversing the next pulses change the concentration at one pore? Repeat the comparison after a different current history. τ-EchoWM reads the electrode once and stores <strong>128 numbers</strong> at each step. From any saved state, it can try several pulse sequences.</span></h2><p><span class="zh">模型将三维电极编码一次，用 <strong>128 个数</strong>保存每段负载结束时的状态。从同一状态出发，模拟多种后续脉冲。我们对照有限体积仿真，检验模型能否预测<strong>过去的负载如何改变脉冲换序的效果</strong>。</span><span class="en" lang="en">The model encodes a 3D electrode once. It stores <strong>128 numbers</strong> at the end of each interval, so many pulse sequences can branch from the same state. We compare the predicted liquid-phase concentrations with finite-volume simulations to test <strong>how past loads change the effect of reversing the next pulses</strong>.</span></p></div>
+<div class="wrap brief"><h2><span class="zh">研究概述</span><span class="en" lang="en">Overview</span></h2><p><span class="zh"><span class="echo-name"><span class="greek-tau">τ<svg viewBox="0 0 100 84" aria-hidden="true" focusable="false"><path d="M2 23C6 8 13 2 29 2H90C96 2 97 0 99 0C98 10 94 17 84 17H62C58 30 53 47 53 56C53 65 57 69 65 69C71 69 78 66 84 62L86 66C79 76 68 83 55 83C40 83 31 75 32 60C33 48 39 31 46 17H27C17 17 11 19 5 26L1 26Z"/></svg></span>-EchoWM</span> 只需读取一次电极结构，用 <strong>128 个数</strong>记录当前状态。从这一刻出发，把同一组脉冲按正序和倒序各施加一次，比较同一个孔位的锂离子浓度。改变之前的电流，这个差值会变多少？</span><span class="en" lang="en"><span class="echo-name"><span class="greek-tau">τ<svg viewBox="0 0 100 84" aria-hidden="true" focusable="false"><path d="M2 23C6 8 13 2 29 2H90C96 2 97 0 99 0C98 10 94 17 84 17H62C58 30 53 47 53 56C53 65 57 69 65 69C71 69 78 66 84 62L86 66C79 76 68 83 55 83C40 83 31 75 32 60C33 48 39 31 46 17H27C17 17 11 19 5 26L1 26Z"/></svg></span>-EchoWM</span> reads the electrode once and stores its current state in <strong>128 numbers</strong>. From that state, we run the same pulses in both orders and compare lithium-ion concentrations at one pore. How much does this gap change if we vary the earlier current?</span></p></div>
 </section>
 <section id="structure" class="block wrap">
 <header class="intro"><div><p class="kicker">01　/　<span class="zh">三维电极</span><span class="en" lang="en">3D electrode</span></p><h2><span class="zh">从一块正极，看到一个孔</span><span class="en" lang="en">From an electrode to one pore</span></h2></div>
@@ -113,7 +113,7 @@
 <div class="diff-hint"><span class="zh">之前的电流让这个差值变了多少？</span><span class="en" lang="en">How much did the earlier current change the gap?</span></div><div class="math-label">Δ = (A − B)₀ − (A − B)₁</div>
 <div class="number"><output id="delta"></output> <small>mmol/L</small></div>
 <p id="what"></p>
-<div class="probe-actions"><button type="button" class="text-button" id="example">↺ <span class="zh">短片示例</span><span class="en" lang="en">Film example</span></button><button type="button" class="text-button" id="next-probe"><span class="zh">换个孔位看反转</span><span class="en" lang="en">Next reversal</span> →</button></div>
+<div class="probe-actions"><button type="button" class="text-button" id="example">↺ <span class="zh">短片示例</span><span class="en" lang="en">Film example</span></button><button type="button" class="text-button" id="next-probe"><span class="zh">下一个反转位置</span><span class="en" lang="en">Next reversal</span> →</button></div>
 </aside></div>
 <div class="timeline">
 <div class="play-row"><button type="button" class="play" id="play"><i class="icon-play"></i><span><span class="zh">播放</span><span class="en" lang="en">Play</span></span></button><div class="range-zone"><input type="range" min="1" max="20" value="17" step="1" id="time" aria-label="时间步 · Time step"><div class="ticks"><span>1</span><span>8</span><span>16</span><span><span class="zh">静置</span><span class="en" lang="en">Rest</span></span></div></div><div class="stepper"><button type="button" class="arrow" id="prev" aria-label="上一帧 · Previous">‹</button><output id="frame">17 / 20</output><button type="button" class="arrow" id="next" aria-label="下一帧 · Next">›</button></div></div>
@@ -157,10 +157,10 @@
 </div>
 <div class="kernel-pair">
   <div><h3><span class="zh">非线性扩散的二阶响应</span><span class="en" lang="en">Second-order diffusion response</span></h3>
-  <img loading="lazy" src="./diffusion.svg" width="508" height="87" alt="u₂(T) = −γ ∫₀ᵀ exp[−A(T−τ)] A[v(τ)⊙v(τ)] dτ">
+  <img loading="lazy" src="./diffusion.svg?v=sync4" width="508" height="87" alt="u₂(T) = −γ ∫₀ᵀ exp[−A(T−τ)] A[v(τ)⊙v(τ)] dτ">
   <p><span class="zh">把浓度的相对变化写成 <i>u</i> = 1 − C/C₀。扩散系数随浓度变化，产生了二阶项。若 <i>v</i> 是一阶响应，绿色的平方项包含同一时刻历史响应与新脉冲响应的乘积。扩散算子 <i>A</i> 决定这些局部变化如何传播。</span><span class="en" lang="en">Write the relative concentration change as <i>u</i> = 1 − C/C₀. Concentration-dependent diffusion produces a quadratic term. Squaring the first-order response <i>v</i> mixes past and new responses at the same instant. The operator <i>A</i> governs how those local changes spread.</span></p></div>
   <div><h3><span class="zh">模型的乘积记忆</span><span class="en" lang="en">Product memory in the model</span></h3>
-  <img loading="lazy" src="./memory.svg" width="525" height="87" alt="yᵢⱼₖ(T) = ∫₀ᵀ μₖ exp[−μₖ(T−τ)] xᵢ(τ) xⱼ(τ) dτ">
+  <img loading="lazy" src="./memory.svg?v=sync4" width="525" height="87" alt="yᵢⱼₖ(T) = ∫₀ᵀ μₖ exp[−μₖ(T−τ)] xᵢ(τ) xⱼ(τ) dτ">
   <p><span class="zh">网络先用不同时间尺度过滤负载，再将两路响应 <i>xᵢ</i> 和 <i>xⱼ</i> 在每个时刻相乘。衰减率 μₖ 决定重叠的影响能保留多久。即使两路响应在终点都很弱，乘积积分仍能记录它们曾经的重叠。</span><span class="en" lang="en">The network filters the load at several time scales and multiplies two responses <i>xᵢ</i> and <i>xⱼ</i> at each instant. The decay rate μₖ sets how long their overlap matters. Even if both are weak at the endpoint, the integral can retain an earlier overlap.</span></p></div>
 </div>
 </section>

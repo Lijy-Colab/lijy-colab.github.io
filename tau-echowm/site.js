@@ -78,12 +78,12 @@ if(D){
 const film=$('project-film'), filmLink=$('film-start'), cinema=$('cinema');
 const scrub=$('film-time'), transport=$('play-film'), jump=$('jump-scene');
 const clipData=[
- [0,'电极','Electrode','把一组脉冲倒过来施加，同一孔位的浓度会升高还是降低？','Reverse a pulse sequence. Will the concentration at one pore rise or fall?', '旋转电极','Rotate the electrode'],
- [5,'脉冲','Pulses','先让电流从弱到强，或者从强到弱。总电量相同，最后 8 段也相同。','The two histories match in charge and in their final eight intervals. Each branches into two pulse orders.', '对照波形','Compare the loads'],
- [12,'浓度','Pore','看圆圈里的同一个孔位。用正序 A 的浓度减去倒序 B 的浓度，正数表示正序更高。','The circles mark the same pore. Subtract the two concentrations to measure the effect of order, A − B.', '查看这一帧','Inspect this frame'],
- [19,'反转','Reversal','同一个孔，早期电流渐强时正序更高，渐弱时倒序更高。首次静置读数有 89 个格点出现反转。','At the first rest sample, the sign of the effect reverses at 89 of 2,055 liquid sites in the slice.', '定位这个孔位','Inspect this pore'],
- [26,'记忆','Memory','先将同一时刻的响应相乘，再沿时间积分。停止加载后，一些乘积记忆仍在累积。','Multiply simultaneous responses, then integrate. Some product memories keep rising after the load stops.', '查看记忆状态','Inspect the states'],
- [35,'误差','Errors','算早期电流让浓度差变了多少，联合训练把这项误差从 41.29% 降至 12.44%。','Error in predicting how earlier pulses change the gap drops from 41.29% to 12.44%.', '查看对比','Compare errors']
+ [0, "电极", "Electrode", "旋转三维电极", "Rotate the electrode"],
+ [5, "脉冲", "Pulses", "对照两组波形", "Compare the pulses"],
+ [12, "浓度", "Pore", "查看这一帧", "Inspect this frame"],
+ [19, "反转", "Reversal", "定位这个孔位", "Inspect this pore"],
+ [26, "记忆", "Memory", "查看模型记住了什么", "Explore the saved state"],
+ [35, "误差", "Errors", "查看误差对比", "Compare errors"]
 ];
 const clockStr=t=>'00:'+String(Math.floor(t)).padStart(2,'0');
 let segment=-1,trackRAF=0,dragging=false,carry=false;
@@ -103,9 +103,8 @@ function syncClip(force=false){
  $('film-clock').textContent=clockStr(t)+' / 00:42';
  if(i!==segment||force){
    segment=i;
-   const [start,z,e,zc,ec,za,ea]=clipData[i];
+   const [,z,e,za,ea]=clipData[i];
    $('clip-title').textContent=T(z,e);
-   $('clip-copy').textContent=T(zc,ec);
    jump.textContent=T(za,ea)+' ↘';
    for(const row of tracks)for(const b of row.children){
      if(+b.dataset.section===i)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
