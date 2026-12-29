@@ -148,10 +148,13 @@
       </div>
       <div class="project-text">
         <div class="meta"><span data-zh="科学机器学习">Scientific machine learning</span><b></b><span data-zh="手稿准备中">In preparation</span></div>
-        <h3>Learning Nonlinear Memory for Branching Simulations in 3D Electrodes</h3>
+        <h3><a href="https://lijy-colab.github.io/product-memory/" target="_blank" rel="noopener">Learning Nonlinear Memory for Branching Simulations in 3D Electrodes</a></h3>
         <p class="authors"><strong>Junyun Li</strong> <span data-zh="（第一作者）">(first author)</span></p>
         <p class="abstract" data-zh="即使总放电量相同，脉冲顺序也会改变电极对下一次电流的响应。我设计了一个 128 维记忆模型，让模拟器从同一状态出发，比较多种后续方案。">Two pulse sequences can deliver the same charge yet leave an electrode in different states. I built a 128-dimensional memory that lets a simulator compare future pulses without replaying the past.</p>
-        <div class="actions"><button class="expand" aria-expanded="false" aria-controls="electrodes-extra"><span data-zh="研究详情">Details</span><svg class="icon"><use href="#i-chevron"/></svg></button></div>
+        <div class="actions">
+          <a href="https://lijy-colab.github.io/product-memory/" target="_blank" rel="noopener"><span data-zh="项目主页">Project page</span><svg class="icon"><use href="#i-arrow"/></svg></a>
+          <button class="expand" aria-expanded="false" aria-controls="electrodes-extra"><span data-zh="研究详情">Details</span><svg class="icon"><use href="#i-chevron"/></svg></button>
+        </div>
       </div>
       <div class="extra" id="electrodes-extra" hidden>
         <div lang="en"><h4>What should a simulator remember?</h4><p>I derived a criterion for when a linear state can capture second-order interactions between prior and future loads at equal-charge endpoints. To preserve these interactions, the nonlinear state integrates products of filtered loads at different time scales.</p><p>Across eight NMC cathode scans, joint training reduced mean relative interaction error from 41.29% to 12.44% compared with field-only training. After 264 load events, full-field simulation on an RTX 4090 achieved a median 10.15× speedup over the finite-volume solver.</p></div>
