@@ -486,6 +486,9 @@
       console.warn('Foil illustration unavailable',err)
     }
   }
+  // A page restored from the back-forward cache keeps its winding position.
+  window.addEventListener('pagehide',()=>{cancelAnimationFrame(id);id=0;last=null});
+  window.addEventListener('pageshow',()=>{ready();run()});
   motion.onclick=()=>{paused=!paused;label();run()};
   canvas.addEventListener('webglcontextlost',e=>{
     e.preventDefault();paint=null;run();container.classList.remove('painted');motion.hidden=true
@@ -500,4 +503,3 @@
   new ResizeObserver(resize).observe(container);
   new IntersectionObserver(entries=>{onscreen=entries[entries.length-1].isIntersecting;ready();run()}).observe(container);
 })();
-
