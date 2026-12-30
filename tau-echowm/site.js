@@ -145,14 +145,17 @@ if(D){
 const film=$('project-film'), filmLink=$('film-start'), cinema=$('cinema');
 const scrub=$('film-time'), transport=$('play-film'), jump=$('jump-scene');
 const clipData=[
- [0, "电极", "Electrode", "旋转三维电极", "Rotate the electrode"],
- [5, "脉冲", "Pulses", "对照两组波形", "Compare the pulses"],
- [12, "浓度", "Pore", "查看这一帧", "Inspect this frame"],
- [19, "反转", "Reversal", "定位这个孔位", "Inspect this pore"],
- [26, "记忆", "Memory", "查看模型记住了什么", "Explore the saved state"],
- [35, "误差", "Errors", "查看误差对比", "Compare errors"]
+ [0, '电极', 'Electrode', '旋转三维电极', 'Rotate the electrode'],
+ [5, '脉冲', 'Pulses', '对照两组波形', 'Compare the pulses'],
+ [12, '浓度', 'Pore', '查看这一帧', 'Inspect this frame'],
+ [19, '反转', 'Reversal', '定位这个孔位', 'Inspect this pore'],
+ [26, '网络', 'Network', '查看网络架构图', 'View the network'],
+ [36.5, '记忆', 'Memory', '查看当前记忆', 'Inspect the state'],
+ [46.5, '分支', 'Branches', '对照两条分支', 'Compare the branches'],
+ [52, '误差', 'Errors', '查看 609 组测试结果', 'Explore the 609 tests']
 ];
-const clockStr=t=>'00:'+String(Math.floor(t)).padStart(2,'0');
+const clockStr=t=>[Math.floor(t/60),Math.floor(t%60)].map(x=>String(x).padStart(2,'0')).join(':');
+const playLength=()=>Number.isFinite(film.duration)&&film.duration>0?film.duration:65;
 let segment=-1,trackRAF=0,dragging=false,carry=false;
 const tracks=all('.chapters');
 for(const track of tracks){
@@ -166,8 +169,8 @@ for(const track of tracks){
 }
 function syncClip(force=false){
  const t=film.currentTime, i=clipData.reduce((at,c,j)=>t>=c[0]?j:at,0);
- if(!dragging)scrub.value=t;
- $('film-clock').textContent=clockStr(t)+' / 00:42';
+ if(!dragging){scrub.max=playLength();scrub.value=t}
+ $('film-clock').textContent=clockStr(t)+' / '+clockStr(playLength());
  if(i!==segment||force){
    segment=i;
    const [,z,e,za,ea]=clipData[i];
@@ -213,7 +216,7 @@ cinema.addEventListener('close',()=>{film.pause();cancelAnimationFrame(trackRAF)
 cinema.addEventListener('click',ev=>{if(ev.target===cinema){const r=cinema.getBoundingClientRect();if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)cinema.close()}});
 cinema.onkeydown=e=>{
  if(e.target===scrub)return;
- if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();film.currentTime=Math.max(0,Math.min(42,film.currentTime+(e.key==='ArrowLeft'?-3:3)))}
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();film.currentTime=Math.max(0,Math.min(playLength(),film.currentTime+(e.key==='ArrowLeft'?-3:3)))}
  if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();toggleClip()}
 };
 film.addEventListener('error',()=>{$('direct-film').hidden=false});
@@ -239,7 +242,7 @@ cinema.addEventListener('keydown',e=>{
 film.onclick=()=>{if(!film.controls)toggleClip()};
 scrub.onpointerdown=()=>{dragging=true;carry=!film.paused;film.pause()};
 scrub.oninput=()=>{film.currentTime=+scrub.value;syncClip()};
-function release(){if(dragging){dragging=false;if(carry&&cinema.open&&film.currentTime<42)clipPlay();syncClip()}}
+function release(){if(dragging){dragging=false;if(carry&&cinema.open&&film.currentTime<playLength())clipPlay();syncClip()}}
 scrub.onchange=scrub.onpointerup=scrub.onpointercancel=release;
 window.addEventListener('pointerup',release);
 const exp=$('expand-film');
@@ -258,7 +261,7 @@ function playHead(start,rate,offset,max){
 jump.onclick=()=>{
  film.pause();syncClip(true);
  const idx=segment;
- const target=$(['holder','histories','lab','lab','memory-live','training-comparison'][idx]);
+ const target=$(['holder','histories','lab','lab','memory','memory-live','memory-live','results'][idx]);
  if(idx===0){
    $('reset-angle').click();
    if(film.currentTime>=2.325)showSections(true,-1,15);else showSections(false);
@@ -269,14 +272,22 @@ jump.onclick=()=>{
     $('time').value=playHead(12,2.65,1,16);
     $('time').dispatchEvent(new Event('input'));
    }
- }else if(idx===4){
+ }else if(idx===5||idx===6){
    doc.querySelector('[data-h="0"]').click();doc.querySelector('[data-f="0"]').click();
-   $('bank-time').value=playHead(26,3.4,0,17);$('bank-time').dispatchEvent(new Event('input'));
+   const t=Math.floor(film.currentTime*24+1e-6)/24;
+   const p=Math.min(1,Math.max(0,(t-46.5-.54)/4.12));
+   $('bank-time').value=idx===5?playHead(36.5,2.25,0,17):Math.floor(16*p*p*(3-2*p));
+   $('bank-time').dispatchEvent(new Event('input'));
+ }else if(idx===7){
+   doc.querySelector('[data-bm-switch="all"]').click();
  }
- const container=idx===0?doc.querySelector('.structure-grid'):target;
  cinema.close();
  updateBack();
- if(idx===4)target.prepend(back);else if(idx===1)target.previousElementSibling.before(back);else container.before(back);
+ if(idx===5||idx===6)target.prepend(back);
+ else if(idx===1)target.previousElementSibling.before(back);
+ else if(idx===4)$('open-network').closest('figure').before(back);
+ else if(idx===7)target.querySelector('.benchmark').before(back);
+ else (idx===0?doc.querySelector('.structure-grid'):target).before(back);
  requestAnimationFrame(()=>{resume.focus({preventScroll:true});back.scrollIntoView({block:'start'})})
 };
 $('visit-sample').onclick=()=>$('example')?.click();
@@ -288,7 +299,8 @@ function sizing(big){
  if(!big)pan.scrollTo(0,0)
 }
 onLang(()=>{
- diagram.src=T('./network-zh.webp','./network-en.webp');diagram.alt=T('三维空间编码、乘积记忆和液相浓度读出','Spatial encoding, product memory and concentration readout');
+ diagram.src=T('./network-v8-zh.webp','./network-v8-en.webp');diagram.alt=T('新版空间网络的 149,024 个可训练参数由所有分支共享。每条分支独立更新 32 维电流响应和 96 维乘积记忆，读出液相锂离子浓度。','The spatial network shares 149,024 trainable parameters across branches. Each branch updates 32 filtered responses and 96 product integrals to predict liquid-phase lithium-ion concentrations.');
+ if(viewer.open){large.src=diagram.src;large.alt=diagram.alt}
  sizing(false);
 });
 $('open-network').onclick=()=>{large.src=diagram.src;large.alt=diagram.alt;sizing(false);viewer.showModal()};
@@ -337,7 +349,7 @@ if(S&&D){
   const out=$('bank-count');
   const zh='滤波响应 <b>'+rising[0]+'/32</b> 上升，乘积积分 <b>'+rising[1]+'/96</b> 上升';
   const en='<b>'+rising[0]+'/32</b> filters and <b>'+rising[1]+'/96</b> product integrals rose';
-  out.innerHTML='<span class="bank-sr">'+pair+' · '+when+' · </span>'+(step?T(zh,en):T('同一历史的 A、B 分支共享这 128 个状态值。','A and B share all 128 values for this history.'));
+  out.innerHTML='<span class="bank-sr">'+pair+' · '+when+' · </span>'+(step?T(zh,en):T('A、B 从相同的 128 维动态状态出发，随后各自更新。','A and B start from the same 128-dimensional state and update it independently.'));
  }
  $('bank-rest').onclick=()=>{$('bank-time').value=17;showMemory()};
  for(let b of all('#which-history button,#which-future button'))b.onclick=()=>{

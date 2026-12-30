@@ -318,11 +318,12 @@ footer p{margin:5px 0}
 }
 .benchmark .bm-value {
   display: grid;
-  grid-template-columns: minmax(2em, 1fr) 7ch;
+  grid-template-columns: minmax(0, 1fr) 5.25em;
   gap: .6rem;
   align-items: center;
   text-align: right;
 }
+.benchmark .bm-value > :last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .benchmark .bm-value strong { color: var(--ink); font-weight: 750; }
 .benchmark .bm-track {
   height: .54rem;
@@ -339,6 +340,7 @@ footer p{margin:5px 0}
 }
 .benchmark .bm-parallel { --bm-color: var(--bar-neutral); }
 .benchmark .bm-volterra { --bm-color: var(--bar-classic); }
+.benchmark .bm-original { --bm-color: #80aaa6; }
 .benchmark .bm-product { --bm-color: var(--bar-product); }
 .benchmark tbody th::before {
   content:"";
@@ -507,11 +509,12 @@ html[lang=en] .hero .lead{line-height:1.53}
   .metrics table,.metrics thead th{font-size:13px}
   .hero .lead{font-size:15px}.article-title{font-size:20px}
 }
-@media(min-width:336px) and (max-width:850px){.q-pre,.q-post{display:block}}
 @media (prefers-reduced-motion:reduce){.play-video{transition:none}}
 @media print{.hero{padding:18px 0}.film-poster{display:grid!important}.play-video,.screen video,.save-film{display:none!important}.intro-wrap{grid-template-columns:1fr 1fr;gap:26px}.nameplate{font-size:46px}.hero .lead{font-size:15px}}
-/* The film and the replay share these six scene markers. */
-.chapters{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+/* The film and the replay share these eight scene markers. */
+.chapters{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px}
+@media(max-width:1170px){.chapter-hero{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:720px){.chapter-f{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .chapters button{text-align:left;min-width:0;color:#465e6a;line-height:1.35;padding:8px 3px 2px;background:transparent;border-top:2px solid #dce7e9;font-size:14px;font-weight:560}
 .chapters time{display:block;font-variant-numeric:tabular-nums;font-size:.83em;font-weight:550;letter-spacing:.01em;margin-bottom:4px;color:#617785}
 .chapters button[aria-current],.chapters button:hover{border-color:#0b827a;color:#056864}
@@ -563,7 +566,7 @@ html[lang=en] .hero .lead{line-height:1.53}
  .cinema-top{grid-column:1/-1;grid-row:1}
  #project-film{grid-column:1;grid-row:2;max-height:calc(100dvh - 42px)}
  .film-body{max-height:calc(100dvh - 42px);overflow:auto;grid-column:2;grid-row:2;padding:2px 10px 4px}
- .control-row{gap:6px}.control-row button{width:24px}.chapter-f{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .control-row{gap:6px}.control-row button{width:24px}.chapter-f{grid-template-columns:repeat(2,minmax(0,1fr))}
  .chapter-f button{font-size:12px;padding-top:4px}.jump-row{display:grid;gap:2px;min-height:0}
 }
 @media print{.chapters,.resume-row{display:none}}
@@ -729,3 +732,10 @@ html[lang=en] .brief p{line-height:1.67}
   .winding .cta .primary{grid-column:span 2;justify-self:center}
 }
 @media print{.material,#foil-motion,.winding .cta{display:none}.winding{background:white;min-height:0;padding:12pt 0}.hero .intro-wrap{margin-top:24px}}
+
+/* v8 text */
+.intro h2,.memory-text h3{ text-wrap:balance }
+#memory-live .resume-row{ margin:0 0 14px }
+#results .resume-row{ margin:0 0 12px }
+@media(min-width:1171px) and (max-width:1420px){html[lang=en] .chapter-hero button{font-size:11.5px;letter-spacing:-.018em}}
+@media (max-width:430px){.chapter-hero button{padding-inline:0}}
