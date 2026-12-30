@@ -650,6 +650,8 @@ html[lang=en] .hero .lead{line-height:1.53}
   background:radial-gradient(ellipse 46% 53% at 50% 39%,#fff 0%,rgba(255,255,255,.94) 32%,rgba(255,255,255,.77) 60%,rgba(253,254,255,0) 100%),
   linear-gradient(0deg,#fff 0%,rgba(255,255,255,.66) 4%,transparent 15%),rgba(250,253,255,.138)}
 .winding .hero-content{position:relative;width:min(94%,980px)}
+.winding .research-status{font-size:13px;font-weight:615;line-height:1.4;color:#455d69;margin:0 0 22px}
+@media(max-width:850px){.winding .research-status{margin-bottom:18px}}
 .winding .nameplate{font-size:clamp(65px,6.4vw,100px);line-height:1.05;margin:0}
 .winding .article-title,html[lang=en] .winding .article-title{font-size:clamp(26px,2.4vw,39px);line-height:1.17;margin:17px auto 0;max-width:none;font-weight:640}
 .hero .winding .lead{max-width:38em;line-height:1.65;font-size:clamp(16px,1.32vw,20px);color:#354e59;margin:24px auto 0;text-wrap:balance}
