@@ -203,7 +203,7 @@ function openClip(at){
  if(typeof at==='number')film.currentTime=at;
  syncClip(true);clipPlay()
 }
-filmLink.onclick=ev=>{
+$('watch-intro').onclick=filmLink.onclick=ev=>{
  if(ev.ctrlKey||ev.metaKey||ev.altKey||ev.shiftKey)return;
  ev.preventDefault();openClip()
 };

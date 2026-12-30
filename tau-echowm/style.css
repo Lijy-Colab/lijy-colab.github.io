@@ -630,3 +630,100 @@ html[lang=en] .hero .lead{line-height:1.53}
  #electrode-viewer[data-mode=quad] .volume-holder{aspect-ratio:.83}
  .cut-strip{justify-content:center;gap:2px 12px}
 }
+
+/* The winding lives in a separate layer. Only the heading and its links sit over it. */
+.hero{padding:0;background:white}
+.winding{
+  position:relative;isolation:isolate;display:grid;place-items:center;
+  min-height:clamp(620px,calc(92svh - var(--bar)),min(844px,56vw));
+  padding:clamp(50px,5.1vw,82px) 0 clamp(182px,16.5vw,268px);
+  text-align:center;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 24%,#fff 5%,#f8fbfd 40%,#cedeed 100%)
+}
+.material{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.material:before{content:"";position:absolute;inset:0;background:
+    radial-gradient(ellipse 20% 3.5% at 13.5% 90.5%,#24364fc4,transparent 80%),
+    radial-gradient(ellipse 23% 9% at 15% 86%,#395777ab,transparent 92%),
+    radial-gradient(ellipse 58% 8% at 70% 96%,#5b769992,transparent 90%)}
+#foil{position:relative;display:block;width:100%;height:100%}
+.material:after{content:"";position:absolute;inset:0;
+  background:radial-gradient(ellipse 46% 53% at 50% 39%,#fff 0%,rgba(255,255,255,.94) 32%,rgba(255,255,255,.77) 60%,rgba(253,254,255,0) 100%),
+  linear-gradient(0deg,#fff 0%,rgba(255,255,255,.66) 4%,transparent 15%),rgba(250,253,255,.138)}
+.winding .hero-content{position:relative;width:min(94%,980px)}
+.winding .nameplate{font-size:clamp(65px,6.4vw,100px);line-height:1.05;margin:0}
+.winding .article-title,html[lang=en] .winding .article-title{font-size:clamp(26px,2.4vw,39px);line-height:1.17;margin:17px auto 0;max-width:none;font-weight:640}
+.hero .winding .lead{max-width:38em;line-height:1.65;font-size:clamp(16px,1.32vw,20px);color:#354e59;margin:24px auto 0;text-wrap:balance}
+html[lang=en] .winding .lead{line-height:1.53;max-width:39em}
+.winding .q-post{display:block}
+.winding .byline,.winding .cta{justify-content:center}
+.winding .byline{margin-top:22px}
+.winding .affiliation{color:#425961;font-size:14px}
+.winding .cta{gap:28px;margin-top:27px;font-size:15px}
+.winding .cta a{gap:8px}
+.winding .cta .primary{padding:14px 22px;gap:10px}
+#foil-motion{
+  position:absolute;bottom:5%;right:clamp(18px,3.5vw,72px);width:38px;height:38px;border-radius:50%;
+  display:grid;place-items:center;background:#ffffffd6;color:#284551;
+  box-shadow:inset 0 0 0 1px #385d701e,0 2px 8px #2340580f
+}
+#foil-motion:hover{color:var(--teal);background:#fff}
+#foil-motion[data-motion="play"] .go,#foil-motion[data-motion="pause"] .stop{display:none}
+.hero .intro-wrap{margin-top:clamp(34px,4.6vw,68px);padding:0 0 clamp(42px,5vw,76px);border-bottom:1px solid var(--line);text-align:left}
+.hero .brief{display:block;margin:0;padding:0;border:0}
+.hero .brief h2{font-size:clamp(28px,2.6vw,39px);color:#183642;margin-bottom:20px}
+.hero .brief p{font-size:clamp(16px,1.25vw,19px);color:#445a66}
+html[lang=en] .brief p{line-height:1.67}
+@media(max-width:1100px){
+ .winding{min-height:clamp(588px,78svh,690px);padding:53px 0 179px}
+ .winding .article-title,html[lang=en] .winding .article-title{font-size:clamp(23px,2.9vw,30px)}
+ .winding .cta{font-size:14px}
+ .hero .winding .lead{max-width:34em}
+ html[lang=en] .winding .lead{max-width:35em}
+}
+@media(max-width:850px){
+ .winding{min-height:auto;padding:56px 0 clamp(273px,44vw,354px)}
+ .winding .article-title,html[lang=en] .winding .article-title{max-width:22em}
+ .winding .nameplate{font-size:clamp(54px,9vw,68px)}
+ .winding .byline{margin-top:17px}
+ .winding .affiliation{font-size:13px}
+ .hero .winding .lead{margin-top:17px}
+ .material{top:auto;height:clamp(384px,64vw,535px)}
+ .material:after{background:linear-gradient(0deg,white,transparent 19%),
+   radial-gradient(ellipse 60% 60% at 50% 23%,#fff 12%,#ffffffeb 41%,transparent 96%),
+   linear-gradient(180deg,#fff,#ffffff80 26%,transparent 56%),#fafcff24}
+ .winding{background:linear-gradient(180deg,#fff,#fff 50%,#deebf6)}
+ .winding .cta{gap:18px}
+ #foil-motion{bottom:24px}
+ .hero .intro-wrap{margin-top:26px}
+ .hero .brief h2{margin-bottom:12px}
+}
+@media(max-width:600px){
+ .winding{padding:44px 0 clamp(210px,64vw,321px)}
+ .winding .hero-content{width:var(--content)}
+ .winding .q-pre{display:block}
+ .winding .article-title,html[lang=en] .winding .article-title{font-size:clamp(19px,5.33vw,24px);line-height:1.25;margin-top:12px}
+ .winding .nameplate{font-size:clamp(43px,12.4vw,62px)}
+ .winding .cta{gap:13px;margin-top:21px;font-size:13px;flex-wrap:wrap;row-gap:13px}
+ .winding .cta a{gap:5px}
+ .winding .cta .primary{gap:7px;padding:11px 14px}
+ .material{height:min(81vw,409px)}
+ .material:after{background:linear-gradient(0deg,#fff,transparent 19%),linear-gradient(180deg,#fff 0%,#fffd 25%,transparent 59%),#fafcff18}
+ #foil-motion{width:35px;height:35px;bottom:13px}
+ .hero .winding .lead{font-size:15px}
+ .winding .affiliation{font-size:12px}
+}
+@media(max-width:390px){.winding .cta{gap:12px;font-size:12px}.winding .cta .primary{padding:11px}}
+@media(min-width:851px) and (max-width:1150px){
+  .material:after{background:linear-gradient(0deg,#fff,transparent 17%),
+    radial-gradient(ellipse 51% 51% at 50% 42%,#fff 12%,#fffffff5 42%,#ffffffbf 64%,transparent 100%),#f6fafe33}
+}
+@media(max-width:540px) {
+  html[lang=en] .winding .cta{display:grid;grid-template-columns:auto auto;gap:14px 22px}
+  html[lang=en] .winding .cta .primary{grid-column:span 2;justify-self:center}
+}
+@media(max-width:372px) {
+  .winding .cta{display:grid;grid-template-columns:auto auto;gap:14px 22px}
+  .winding .cta .primary{grid-column:span 2;justify-self:center}
+}
+@media print{.material,#foil-motion,.winding .cta{display:none}.winding{background:white;min-height:0;padding:12pt 0}.hero .intro-wrap{margin-top:24px}}
+

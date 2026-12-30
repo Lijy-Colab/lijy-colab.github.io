@@ -16,14 +16,15 @@
 <link rel="icon" href="./branch.svg" type="image/svg+xml">
 <link rel="preload" href="../assets/inter.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="./film.webp" as="image">
-<link rel="stylesheet" href="./style.css?v=four5">
+<link rel="stylesheet" href="./style.css?v=winding1">
 <script>if(new URLSearchParams(location.search).get('lang')==='en')document.documentElement.lang='en'</script>
 <script defer src="./simulation.js"></script>
 <script defer src="./signals.js"></script>
-<script defer src="./site.js?v=four5"></script>
+<script defer src="./site.js?v=winding1"></script>
 <script defer src="./explorer.js?v=four5"></script>
 <script defer src="./results.js"></script>
 <script defer src="./volume.js?v=four5"></script>
+<script defer src="./winding.js?v=winding1"></script>
 </head>
 <body>
 <a class="skip" href="#structure"><span class="zh">跳至实验</span><span class="en" lang="en">Skip to the experiment</span></a>
@@ -52,14 +53,29 @@
 </dialog>
 <main>
 <section id="top" class="hero">
-<div class="wrap intro-wrap">
-<div class="hero-content">
+<div class="winding">
+<div class="material" aria-hidden="true">
+<canvas id="foil" width="960" height="480"></canvas>
+</div>
+<div class="wrap hero-content">
 <h1><span class="nameplate"><span class="echo-name"><span class="greek-tau">τ<svg viewBox="0 0 100 84" aria-hidden="true" focusable="false"><path d="M2 23C6 8 13 2 29 2H90C96 2 97 0 99 0C98 10 94 17 84 17H62C58 30 53 47 53 56C53 65 57 69 65 69C71 69 78 66 84 62L86 66C79 76 68 83 55 83C40 83 31 75 32 60C33 48 39 31 46 17H27C17 17 11 19 5 26L1 26Z"/></svg></span>-EchoWM</span></span> <span class="article-title"><span class="zh">面向三维电极输运的世界模型</span><span class="en" lang="en">A World Model for Ion Transport in 3D Electrodes</span></span></h1>
 <p class="lead"><span class="zh"><span class="q-pre">把一组电流脉冲倒过来施加，</span>同一孔位的锂离子浓度会升高还是降低？<span class="q-post">答案取决于电极先前的负载。</span></span><span class="en" lang="en">If we reverse a sequence of current pulses, will the lithium-ion concentration at one pore rise or fall? The answer can depend on the electrode’s history.</span></p>
 <p class="byline"><a href="../"><span class="zh">李俊运</span><span class="en" lang="en">Junyun Li</span></a><span class="sep">·</span><span><span class="zh">王乐康</span><span class="en" lang="en">Lekang Wang</span></span></p>
 <p class="affiliation"><span class="zh">清华大学行健书院　·　航天航空学院</span><span class="en" lang="en">Xingjian College and School of Aerospace Engineering, Tsinghua University</span></p>
-<div class="cta"><a class="primary" id="visit-sample" href="#lab"><span class="zh">查看片中孔位</span><span class="en" lang="en">Inspect this pore</span><span aria-hidden="true">↘</span></a><a class="plain" href="#memory"><span class="zh">网络架构</span><span class="en" lang="en">Model architecture</span> <span aria-hidden="true">↓</span></a></div>
+<div class="cta">
+<a class="primary" href="./echo.mp4?v=sync4" id="watch-intro" aria-haspopup="dialog" aria-controls="cinema">
+<svg width="13" height="14" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 2Q2 0 4 1L15 7Q16.5 8 15 9L4 15Q2 16 2 14Z" fill="currentColor"/></svg>
+<span class="zh">观看短片 · 42 秒</span><span class="en" lang="en">Watch film · 42 s</span></a>
+<a class="plain" id="visit-sample" href="#lab"><span class="zh">查看片中孔位</span><span class="en" lang="en">Inspect this pore</span><span aria-hidden="true">↘</span></a>
+<a class="plain" href="#memory"><span class="zh">网络架构</span><span class="en" lang="en">Model architecture</span><span aria-hidden="true">↓</span></a>
 </div>
+</div>
+<button type="button" id="foil-motion" hidden>
+<svg width="16" height="16" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path class="stop" d="M5 3h3.4v14H5zM11.6 3H15v14h-3.4z"/><path class="go" d="M5 3Q5 1 7 2L18 9Q19.5 10 18 11L7 18Q5 19 5 17Z"/></svg>
+</button>
+</div>
+<div class="wrap intro-wrap" id="overview">
+<div class="brief"><h2><span class="zh">研究概述</span><span class="en" lang="en">Overview</span></h2><p><span class="zh"><span class="echo-name"><span class="greek-tau">τ<svg viewBox="0 0 100 84" aria-hidden="true" focusable="false"><path d="M2 23C6 8 13 2 29 2H90C96 2 97 0 99 0C98 10 94 17 84 17H62C58 30 53 47 53 56C53 65 57 69 65 69C71 69 78 66 84 62L86 66C79 76 68 83 55 83C40 83 31 75 32 60C33 48 39 31 46 17H27C17 17 11 19 5 26L1 26Z"/></svg></span>-EchoWM</span> 只需读取一次电极结构，用 <strong>128 个数</strong>记录当前状态。从这一刻出发，把同一组脉冲按正序和倒序各施加一次，比较同一个孔位的锂离子浓度。改变之前的电流，这个差值会变多少？</span><span class="en" lang="en"><span class="echo-name"><span class="greek-tau">τ<svg viewBox="0 0 100 84" aria-hidden="true" focusable="false"><path d="M2 23C6 8 13 2 29 2H90C96 2 97 0 99 0C98 10 94 17 84 17H62C58 30 53 47 53 56C53 65 57 69 65 69C71 69 78 66 84 62L86 66C79 76 68 83 55 83C40 83 31 75 32 60C33 48 39 31 46 17H27C17 17 11 19 5 26L1 26Z"/></svg></span>-EchoWM</span> reads the electrode once and stores its current state in <strong>128 numbers</strong>. From that state, we run the same pulses in both orders and compare lithium-ion concentrations at one pore. How much does this gap change if we vary the earlier current?</span></p></div>
 <figure class="film">
 <div class="screen">
 <a href="./echo.mp4?v=sync4" id="film-start" aria-haspopup="dialog" aria-controls="cinema" class="film-poster">
@@ -73,7 +89,6 @@
 <div class="chapters chapter-hero" aria-label="短片章节 · Film chapters"></div>
 </figure>
 </div>
-<div class="wrap brief"><h2><span class="zh">研究概述</span><span class="en" lang="en">Overview</span></h2><p><span class="zh"><span class="echo-name"><span class="greek-tau">τ<svg viewBox="0 0 100 84" aria-hidden="true" focusable="false"><path d="M2 23C6 8 13 2 29 2H90C96 2 97 0 99 0C98 10 94 17 84 17H62C58 30 53 47 53 56C53 65 57 69 65 69C71 69 78 66 84 62L86 66C79 76 68 83 55 83C40 83 31 75 32 60C33 48 39 31 46 17H27C17 17 11 19 5 26L1 26Z"/></svg></span>-EchoWM</span> 只需读取一次电极结构，用 <strong>128 个数</strong>记录当前状态。从这一刻出发，把同一组脉冲按正序和倒序各施加一次，比较同一个孔位的锂离子浓度。改变之前的电流，这个差值会变多少？</span><span class="en" lang="en"><span class="echo-name"><span class="greek-tau">τ<svg viewBox="0 0 100 84" aria-hidden="true" focusable="false"><path d="M2 23C6 8 13 2 29 2H90C96 2 97 0 99 0C98 10 94 17 84 17H62C58 30 53 47 53 56C53 65 57 69 65 69C71 69 78 66 84 62L86 66C79 76 68 83 55 83C40 83 31 75 32 60C33 48 39 31 46 17H27C17 17 11 19 5 26L1 26Z"/></svg></span>-EchoWM</span> reads the electrode once and stores its current state in <strong>128 numbers</strong>. From that state, we run the same pulses in both orders and compare lithium-ion concentrations at one pore. How much does this gap change if we vary the earlier current?</span></p></div>
 </section>
 <section id="structure" class="block wrap">
 <header class="intro"><div><p class="kicker">01　/　<span class="zh">三维电极</span><span class="en" lang="en">3D electrode</span></p><h2><span class="zh">从一块正极，看到一个孔</span><span class="en" lang="en">From an electrode to one pore</span></h2></div>
