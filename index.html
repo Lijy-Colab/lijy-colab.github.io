@@ -166,13 +166,13 @@
         <p class="abstract" data-zh="我开发了一个三维电极输运模型。它保存电极在任意时刻的状态，从同一起点模拟不同的电流波形，比较孔隙中的锂离子浓度分布。">Two pulse sequences can deliver the same charge yet leave an electrode in different states. My model encodes the 3D electrode once and tests different future pulses from the same saved state.</p>
         <div class="actions">
           <a href="tau-echowm/" target="_blank" rel="noopener"><span data-zh="项目主页">Project page</span><svg class="icon"><use href="#i-arrow"/></svg></a>
-          <a href="./tau-echowm/echo.mp4?v=portrait8" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-zh="短片 · 65 秒">Video · 65s</span></a>
+          <a href="./tau-echowm/echo.mp4?v=focus9" target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span data-zh="短片 · 65 秒">Video · 65s</span></a>
           <button class="expand" aria-expanded="false" aria-controls="electrodes-extra"><span data-zh="研究详情">Details</span><svg class="icon"><use href="#i-chevron"/></svg></button>
         </div>
       </div>
       <div class="extra" id="electrodes-extra" hidden>
-        <div lang="en"><h4>Current history and branching forecasts</h4><p>I derived a criterion for when a linear state can capture second-order interactions between prior and future loads at equal-charge endpoints. To preserve these interactions, the nonlinear state integrates products of filtered loads at different time scales.</p><p>The updated spatial network has 149,024 trainable parameters. All branches share its weights and the electrode maps. Each branch updates its own 128-dimensional state.</p><p>Across 609 valid tests from 16 CT series, we measured how earlier currents change the effect of later pulses. Against finite-volume simulations, the median relative RMS error was 11.59% with the original product memory and 3.31% with the updated model.</p></div>
-        <div lang="zh-Hans"><h4>电流历史与分支预测</h4><p>在总电量相同的条件下，我推导了线性记忆精确表示终点二阶交互效应的充要条件。由此设计的乘积记忆可以记录不同脉冲的影响在时间上的重叠。</p><p>新版空间网络有 149,024 个可训练参数。各分支共用网络权重和电极空间图，分别更新自己的 128 维动态状态。</p><p>我们用来自 16 个 CT 扫描系列的 609 组测试，评估模型对早期电流影响的预测精度。以有限体积仿真为参照，原版乘积记忆的相对误差中位数为 11.59%，新版为 3.31%。</p></div>
+        <div lang="en"><h4>Current history and branching forecasts</h4><p>I derived a criterion for when a linear state can capture second-order interactions between prior and future loads at equal-charge endpoints. To preserve these interactions, the nonlinear state integrates products of filtered loads at different time scales.</p><p>The spatial network has 149,024 trainable parameters. All branches share its weights and the electrode maps. Each branch updates its own 128-dimensional state.</p><p>Across 609 valid tests from 16 CT series, we measured how earlier currents change the effect of later pulses. Against finite-volume simulations, the median relative RMS error was 3.31%.</p></div>
+        <div lang="zh-Hans"><h4>电流历史与分支预测</h4><p>在总电量相同的条件下，我推导了线性记忆精确表示终点二阶交互效应的充要条件。由此设计的乘积记忆可以记录不同脉冲的影响在时间上的重叠。</p><p>空间网络有 149,024 个可训练参数。各分支共用网络权重和电极空间图，分别更新自己的 128 维动态状态。</p><p>我们用来自 16 个 CT 扫描系列的 609 组测试，评估模型对早期电流影响的预测精度。以有限体积仿真为参照，这项预测的相对均方根误差中位数为 3.31%。</p></div>
       </div>
     </article>
   </section>

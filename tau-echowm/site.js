@@ -299,7 +299,7 @@ function sizing(big){
  if(!big)pan.scrollTo(0,0)
 }
 onLang(()=>{
- diagram.src=T('./network-v8-zh.webp','./network-v8-en.webp');diagram.alt=T('新版空间网络的 149,024 个可训练参数由所有分支共享。每条分支独立更新 32 维电流响应和 96 维乘积记忆，读出液相锂离子浓度。','The spatial network shares 149,024 trainable parameters across branches. Each branch updates 32 filtered responses and 96 product integrals to predict liquid-phase lithium-ion concentrations.');
+ diagram.src=T('./network-v8-zh.webp','./network-v8-en.webp');diagram.alt=T('空间网络的 149,024 个可训练参数由所有分支共享。每条分支独立更新 32 维电流响应和 96 维乘积记忆，读出液相锂离子浓度。','The spatial network shares 149,024 trainable parameters across branches. Each branch updates 32 filtered responses and 96 product integrals to predict liquid-phase lithium-ion concentrations.');
  if(viewer.open){large.src=diagram.src;large.alt=diagram.alt}
  sizing(false);
 });
@@ -359,50 +359,5 @@ if(S&&D){
  $('bank-time').oninput=showMemory;
  $('bank-reset').onclick=()=>{$('bank-time').value=0;showMemory()};
  onLang(showMemory);
- const pix=S.delta.map(s=>new Float32Array(bytes(s).buffer)),ix=new Int32Array(4096).fill(-1);
- const sites=[];
- for(let i=0;i<D.mask.length;i++)if(D.mask[i]){ix[i]=sites.length;sites.push(i)}
- const maps=[$('err0'),$('err1'),$('err2')],art=new Image();
- let point=56*64+38;
- function probe(x,z){
-  let nearest=Infinity,which=0;
-  for(let k of sites){
-   let d=(k%64-x)**2+(Math.floor(k/64)-z)**2;
-   if(d<nearest){nearest=d;which=k}
-  }
-  point=which;paint();
- }
- function paint(){
-  const x=point%64,z=Math.floor(point/64),i=ix[point];
-  const [y,v,w]=pix.map(f=>f[i]);
-  $('err-data').innerHTML='<span>(x, y, z) = ('+x+', 32, '+z+')</span><span>Δ<sub>FV</sub> = <b>'+((y>=0?'+':'')+y.toFixed(5))+'</b></span><span>'+T('仅全场误差','Field-only |error|')+' <b>'+Math.abs(v-y).toFixed(5)+'</b></span><span>'+T('联合训练误差','Joint |error|')+' <b>'+Math.abs(w-y).toFixed(5)+'</b> mmol/L</span>';
-  if(!art.naturalWidth)return;
-  for(let k=0;k<3;k++){
-   const c=maps[k],width=c.width,s=art.naturalHeight;
-   let g=c.getContext('2d');
-   g.drawImage(art,k*s,0,s,s,0,0,width,width);
-   g.beginPath();g.arc((x+.5)*width/64,(z+.5)*width/64,width*.021,0,Math.PI*2);
-   g.strokeStyle='#fff';g.lineWidth=5;g.stroke();g.strokeStyle='#142c3e';g.lineWidth=2.5;g.stroke();
-  }
- }
- maps.forEach((c,i)=>{
-  c.tabIndex=0;c.setAttribute('aria-label',['Δ FV','Field-only error','Joint error'][i]);
-  const choose=e=>{const r=c.getBoundingClientRect();probe((e.clientX-r.left)/r.width*64-.5,(e.clientY-r.top)/r.height*64-.5)};
-  c.addEventListener('click',choose);
-  c.addEventListener('pointermove',e=>{if(e.buttons===1&&e.pointerType==='mouse')choose(e)});
-  c.addEventListener('keydown',e=>{
-   if(e.key==='Home'||e.key==='Enter'){e.preventDefault();probe(38,56)}
-   let dir={ArrowRight:1,ArrowLeft:-1,ArrowDown:64,ArrowUp:-64}[e.key];
-   if(!dir)return;e.preventDefault();let next=point+dir;
-   while(next>=0&&next<4096&&(Math.abs(dir)>1||Math.floor(next/64)===Math.floor(point/64))){
-    if(D.mask[next]){point=next;paint();break}
-    next+=dir;
-   }
-  });
- });
- art.onload=paint;art.src='./maps.webp';onLang(paint);
- $('point-better').onclick=()=>probe(38,56);
- $('point-worse').onclick=()=>probe(62,30);
- $('return-probe').onclick=()=>{window.dispatchEvent(new CustomEvent('pm-probe',{detail:point}));location.hash='lab';$('lab').scrollIntoView({block:'start'})};
 }
 })();
